@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { matchSection } from '../starlight/sections.ts';
+import { matchSection } from '../sections.ts';
 
 const base = '/heliaCORE/';
 

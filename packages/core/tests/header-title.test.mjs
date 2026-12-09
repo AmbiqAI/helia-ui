@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { regularTitlePrefix } from '../starlight/header-title.ts';
+import { regularTitlePrefix } from '../header-title.ts';
 
 test('keeps the HELIA prefix treatment and allows a product prefix', () => {
   assert.equal(regularTitlePrefix('heliaCORE'), 'helia');

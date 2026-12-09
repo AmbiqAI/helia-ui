@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { hubLabelParts, resolveHub } from '../starlight/header-hub.ts';
+import { hubLabelParts, resolveHub } from '../header-hub.ts';
 
 const href = 'https://helia.ambiq.com/';
 

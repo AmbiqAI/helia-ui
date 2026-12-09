@@ -31,7 +31,7 @@ import {
   stripComments,
   stripEsm,
   stripExpressions,
-} from '../starlight/discoverability.ts';
+} from '../discoverability.ts';
 
 const render = (body, options = {}) =>
   renderMarkdown(body, {

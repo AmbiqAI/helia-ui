@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { sidebarTrails, trailFor } from '../starlight/discoverability.ts';
+import { sidebarTrails, trailFor } from '../discoverability.ts';
 
 const sidebar = [
   { label: 'Overview', slug: '' },
