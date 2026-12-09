@@ -103,25 +103,36 @@ for (const viewport of ['desktop', 'mobile'] as Viewport[]) {
                 );
           }
           const entry = allowed('computed-style', id);
+          /* An entry with `only.keys` allows those elements to differ and
+             nothing else; one without allows the page to differ. */
+          const keys = entry?.only?.keys;
+          const rest = keys
+            ? differences.filter((line) => {
+                const key = line.split(/[: ]/)[0]!;
+                return !(
+                  keys.includes(key) || keys.includes(key.split('#')[0]!)
+                );
+              })
+            : [];
+          const failed = entry
+            ? differences.length === 0 || rest.length > 0
+            : differences.length > 0;
           outcomes.push({
             id,
-            status: differences.length
-              ? entry
-                ? 'allowed'
-                : 'fail'
-              : entry
-                ? 'fail'
-                : 'pass',
-            detail: differences.length
-              ? `${differences.length} differences\n${differences.slice(0, 40).join('\n')}`
-              : entry?.reason,
+            status: failed ? 'fail' : entry ? 'allowed' : 'pass',
+            detail: rest.length
+              ? `beyond the allowlisted difference:\n${rest.slice(0, 40).join('\n')}`
+              : differences.length && !entry
+                ? `${differences.length} differences\n${differences.slice(0, 40).join('\n')}`
+                : entry?.reason,
           });
-          if (entry)
+          if (entry) {
             expect(
               differences,
               `${id} is allowlisted but now matches`,
             ).not.toEqual([]);
-          else expect(differences).toEqual([]);
+            expect(rest).toEqual([]);
+          } else expect(differences).toEqual([]);
         } finally {
           await pages.close();
         }

@@ -15,12 +15,13 @@ export type Check =
 
 export interface AllowEntry {
   check: Check;
-  /** The check's own id, as its failure names it. */
+  /** The check's own id, as its failure names it. A trailing `*` matches
+      every id that starts with what comes before it. */
   id: string;
   /** Why the two may differ here. Required. */
   reason: string;
   /**
-   * Server render only: what may differ, and nothing else. Both sides are
+   * What may differ, and nothing else. Both sides are
    * compared with these left out, and have to match; without it the whole
    * fixture may differ. Prefer this: a difference beside the reviewed one
    * still fails.
@@ -35,6 +36,9 @@ export interface Ignore {
   classes?: readonly string[];
   /** Elements, with what they hold, as `tag` or `tag[attribute]`. */
   elements?: readonly string[];
+  /** Computed style: element keys as the failure names them. With its
+      `#index`, one element; without, every element with those classes. */
+  keys?: readonly string[];
 }
 
 export const ALLOWLIST: readonly AllowEntry[] = [
@@ -77,8 +81,39 @@ export const ALLOWLIST: readonly AllowEntry[] = [
       elements: ['input[aria-hidden]'],
     },
   },
+  {
+    check: 'computed-style',
+    id: '/react/data-display/ *',
+    reason:
+      "The interactive chart is ECharts on the React side and LayerChart on the Svelte side. ECharts draws its point symbols and its zoom slider into a canvas, so the React page has no element to compare with LayerChart's SVG points and its slider; both draw a point per observation and a slider below the plot. The rest of the page's helia elements still have to match.",
+    only: {
+      keys: [
+        'helia-chart-interactive__point',
+        'helia-chart-interactive__slider',
+      ],
+    },
+  },
+  {
+    check: 'computed-style',
+    id: '/ *',
+    reason:
+      "The home page's second callout is about each renderer's own rule for composing components in a page, so the text differs and so does its tone: Astro's React islands cannot be assembled in an .mdx page, which is a warning, while an mdsvex page can assemble Svelte components directly, which leaves only a note about where the gallery keeps its showcases. Making the Svelte one a warning would warn about nothing. Both callouts are the same part; only that one callout's tone may differ.",
+    only: {
+      keys: [
+        'helia-callout.helia-callout--warning.helia-surface.helia-surface--pad-4#0',
+        'helia-callout.helia-callout--note.helia-surface.helia-surface--pad-4#1',
+        'helia-callout__icon#1',
+      ],
+    },
+  },
 ];
 
 export function allowed(check: Check, id: string): AllowEntry | undefined {
-  return ALLOWLIST.find((entry) => entry.check === check && entry.id === id);
+  return ALLOWLIST.find(
+    (entry) =>
+      entry.check === check &&
+      (entry.id.endsWith('*')
+        ? id.startsWith(entry.id.slice(0, -1))
+        : entry.id === id),
+  );
 }
