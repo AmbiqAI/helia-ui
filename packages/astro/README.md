@@ -290,5 +290,5 @@ see [LICENSE](LICENSE). [NOTICE](NOTICE) carries the attribution that travels
 with the package, and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists
 the runtime dependency tree with its licenses. Several React parts are derived
 from shadcn/ui source (MIT) and carry Ambiq modifications; the notices record
-that origin. [RELEASE.md](RELEASE.md) is the release manifest recording
+that origin. [RELEASE.md](../../RELEASE.md) at the repository root is the release manifest recording
 license and provenance.

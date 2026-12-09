@@ -13,14 +13,14 @@ to hardware or moves data continuously. Use `templates/product-docs` when it
 does not.
 
 This directory is **repo-only**: it is not listed in the package's `files`, so
-it is not in the published tarball. Copy it from `AmbiqAI/helia-ui` at
-`templates/web-app/`.
+a site that installs the package does not get it. Copy it from
+`AmbiqAI/helia-ui` at `packages/astro/templates/web-app/`.
 
 ## Copy it out
 
 ```sh
 git clone --depth 1 https://github.com/AmbiqAI/helia-ui.git /tmp/helia-ui
-cp -R /tmp/helia-ui/templates/web-app ./my-demo
+cp -R /tmp/helia-ui/packages/astro/templates/web-app ./my-demo
 cd my-demo
 rm README.md
 pnpm install

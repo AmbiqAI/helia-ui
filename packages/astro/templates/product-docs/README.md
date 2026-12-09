@@ -4,8 +4,8 @@ A minimal Starlight site wired to `@ambiqai/helia-ui`. Copy it into a product
 repository as `docs/`, change the placeholders, and delete this README.
 
 This directory is **repo-only**: it is not listed in the package's `files`, so
-it is not in the published tarball. Copy it from `AmbiqAI/helia-ui` at
-`templates/product-docs/`.
+a site that installs the package does not get it. Copy it from
+`AmbiqAI/helia-ui` at `packages/astro/templates/product-docs/`.
 
 The package's own documentation, with every part rendered, is at
 https://ambiqai.github.io/helia-ui/.
@@ -14,7 +14,7 @@ https://ambiqai.github.io/helia-ui/.
 
 ```sh
 git clone --depth 1 https://github.com/AmbiqAI/helia-ui.git /tmp/helia-ui
-cp -R /tmp/helia-ui/templates/product-docs ./docs
+cp -R /tmp/helia-ui/packages/astro/templates/product-docs ./docs
 cd docs
 rm README.md
 ```
