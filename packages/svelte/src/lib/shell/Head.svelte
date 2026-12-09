@@ -74,6 +74,15 @@
       ? `document.documentElement.dataset.heliaAccent=${JSON.stringify(accent)}`
       : '',
   );
+
+  /* Vite's dependency scan reads the body of every script element it finds
+     in a .svelte file as JavaScript, markup included, so an opening and
+     closing tag written around an interpolation fails the scan. The closing
+     tag is built from two parts, so no such pair appears in this file; the
+     HTML written is the same. */
+  const SCRIPT_CLOSE = '</' + 'script>';
+  const inlineScript = (body: string, type = '') =>
+    `<script${type ? ` type="${type}"` : ''}>${body}${SCRIPT_CLOSE}`;
 </script>
 
 <svelte:head>
@@ -117,7 +126,10 @@
       title={found.markdown.title}
     />
   {/if}
-  {#if found.jsonLd}{@html `<script type="application/ld+json">${found.jsonLd}</script>`}{/if}
-  {@html `<script>${themeScript}</script>`}
-  {#if accentScript}{@html `<script>${accentScript}</script>`}{/if}
+  {#if found.jsonLd}{@html inlineScript(
+      found.jsonLd,
+      'application/ld+json',
+    )}{/if}
+  {@html inlineScript(themeScript)}
+  {#if accentScript}{@html inlineScript(accentScript)}{/if}
 </svelte:head>
