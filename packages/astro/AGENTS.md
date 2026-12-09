@@ -31,7 +31,7 @@ for a site, which CI's installable-package job exists to catch.
 pnpm --filter @ambiqai/helia-ui run validate        # styles, boundaries, islands, notices
 pnpm --filter @ambiqai/helia-ui test                # the unit suite
 pnpm --filter @ambiqai/helia-ui-docs run build      # gallery, with discoverability assertions
-pnpm --filter @ambiqai/helia-ui-docs run test:e2e   # routes, interactions, accessibility, port 4327
+pnpm --filter @ambiqai/helia-ui-parity run test:e2e:astro  # gallery specs, port 4327
 pnpm --filter @ambiqai/helia-ui-docs run dev        # gallery dev server
 ```
 
@@ -46,8 +46,9 @@ When the dependency tree changes, regenerate `THIRD-PARTY-NOTICES.md` with
 - A part changed here is changed in `packages/svelte` in the same pull request,
   or the difference gets a reasoned entry in `packages/parity`'s allowlist.
 - A new part comes with a gallery page showing every variant, labeled with the
-  prop or class that produces it, and a test in `docs/tests/` if it has
-  behavior.
+  prop or class that produces it, and a gallery spec in
+  `packages/parity/tests/gallery/suites/` if it has behavior. The specs are
+  written once and run against the Svelte gallery too.
 - Extractor changes come with a case in the matching `scripts/*.test.mjs`.
 - Never a colored brim or side rule on a card or panel. It has been rejected
   twice.

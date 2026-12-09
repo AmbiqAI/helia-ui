@@ -75,7 +75,7 @@ pnpm run dev       # http://localhost:5173/helia-ui/svelte/
 pnpm run build     # static site to build/, package to dist/
 pnpm run preview   # serve build/
 pnpm run check     # svelte-check
-pnpm run test:e2e  # Playwright suite against the built site, port 4328
+pnpm --filter @ambiqai/helia-ui-parity run test:e2e:svelte  # gallery specs, port 4328
 ```
 
 `node scripts/parts-props.mjs`, after `pnpm run package`, regenerates the Svelte

@@ -90,14 +90,14 @@ jobs:
         run: pnpm --filter @ambiqai/helia-ui-docs run build
 
       - name: Run docs browser tests
-        run: pnpm --filter @ambiqai/helia-ui-docs run test:e2e
+        run: pnpm --filter @ambiqai/helia-ui-parity run test:e2e:astro
 
       - name: Upload Playwright report
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
-          path: packages/astro/docs/playwright-report/
+          path: packages/parity/playwright-report/
           retention-days: 7
 
       - name: Keep the gallery for the Pages artifact
@@ -145,14 +145,14 @@ jobs:
         run: pnpm --filter @ambiqai/helia-ui-svelte run build
 
       - name: Run gallery browser tests
-        run: pnpm --filter @ambiqai/helia-ui-svelte run test:e2e
+        run: pnpm --filter @ambiqai/helia-ui-parity run test:e2e:svelte
 
       - name: Upload Playwright report
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7
         with:
           name: svelte-playwright-report
-          path: packages/svelte/playwright-report/
+          path: packages/parity/playwright-report/
           retention-days: 7
 
       - name: Keep the gallery for the Pages artifact
@@ -161,6 +161,60 @@ jobs:
           name: svelte-gallery
           path: packages/svelte/build
           retention-days: 1
+
+  parity:
+    name: Svelte against Astro (advisory)
+    # Advisory while the known differences are worked through: a failure here
+    # is reported on the run but does not hold a merge. The gallery specs both
+    # renderers must pass run in the gallery and svelte jobs.
+    continue-on-error: true
+    needs: [gallery, svelte]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download the Astro gallery
+        uses: actions/download-artifact@v8
+        with:
+          name: astro-gallery
+          path: packages/astro/docs/dist
+
+      - name: Download the Svelte gallery
+        uses: actions/download-artifact@v8
+        with:
+          name: svelte-gallery
+          path: packages/svelte/build
+
+      - name: Install browsers
+        run: pnpm --filter @ambiqai/helia-ui-parity exec playwright install --with-deps chromium
+
+      - name: Compare the two
+        run: pnpm --filter @ambiqai/helia-ui-parity run parity
+
+      - name: Upload parity report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: parity-report
+          path: |
+            packages/parity/playwright-report/
+            packages/parity/reports/
+          retention-days: 14
 
   pages:
     name: Pages artifact

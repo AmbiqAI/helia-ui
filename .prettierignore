@@ -13,3 +13,5 @@ packages/svelte/src/lib/styles/starlight/
 # mdsvex reads PFM, where *x* is strong and _x_ emphasis; Prettier's Markdown
 # printer would rewrite one into the other and change what the page renders.
 packages/svelte/src/content/
+# Parity run output, rewritten by every run.
+packages/parity/reports/

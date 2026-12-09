@@ -22,7 +22,6 @@ or the difference gets an allowlist entry with its reason.
 | `src/lib/styles/`, `*.ts`  | Re-exports of core under the package's own paths              |
 | `src/content/docs/`        | The gallery's pages, as mdsvex documents                      |
 | `src/routes/`, `src/site/` | The gallery's route and its helpers; they never ship          |
-| `tests/`                   | The gallery's Playwright suite                                |
 | `templates/`               | Starting points a new product site or demo app is copied from |
 
 `src/lib` is the package. `pnpm run package` writes it to `dist/` with
@@ -49,7 +48,7 @@ pnpm --filter @ambiqai/helia-ui-svelte run dev       # http://localhost:5173/hel
 pnpm --filter @ambiqai/helia-ui-svelte run check     # svelte-check
 pnpm --filter @ambiqai/helia-ui-svelte test          # Vitest unit suite
 pnpm --filter @ambiqai/helia-ui-svelte run build     # gallery to build/, package to dist/
-pnpm --filter @ambiqai/helia-ui-svelte run test:e2e  # Playwright against build/, port 4328
+pnpm --filter @ambiqai/helia-ui-parity run test:e2e:svelte  # gallery specs against build/, port 4328
 ```
 
 Playwright's browsers are already cached on this machine. Never run
@@ -70,8 +69,10 @@ pnpm add "github:AmbiqAI/helia-ui#v<version>&path:/packages/svelte"
   Astro package already has it: the new Svelte part takes its name, props and
   classes.
 - Tokens, sheets and models are edited in `packages/core`, never here.
-- A new part comes with a gallery page showing every variant, a Vitest case for
-  its markup and props, and a Playwright case in `tests/` if it has behavior.
+- A new part comes with a gallery page showing every variant, a fixture in
+  `packages/parity/render/fixtures.ts`, and a gallery spec in
+  `packages/parity/tests/gallery/suites/` if it has behavior. The gallery specs
+  are written once and run against both galleries.
 - Never a colored brim or side rule on a card or panel.
 
 ## House rules

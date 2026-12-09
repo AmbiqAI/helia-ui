@@ -56,7 +56,7 @@ pnpm test             # root and package unit suites
 pnpm run typecheck
 pnpm run check        # astro check, svelte-check
 pnpm run build        # both galleries and the Svelte package
-pnpm run test:e2e     # both galleries' Playwright suites, ports 4327 and 4328
+pnpm run test:e2e     # the gallery specs against both galleries, ports 4327 and 4328
 pnpm run test:parity  # Svelte against Astro; advisory in CI
 ```
 
