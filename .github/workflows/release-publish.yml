@@ -1,7 +1,7 @@
 # Stage two of two, and the only workflow in this repository that may write a
-# tag. It produces nothing new: the version is already on main, reviewed, and
-# already green. All this does is make that commit addressable forever, which is
-# what a consumer pins.
+# tag. One `v<version>` tag releases every package in packages/ together. The
+# source is already on main, reviewed, and already green; this makes it
+# addressable forever, which is what a consumer pins.
 #
 # Every gate is a refusal rather than a fixup. Run it from main, with the
 # version main already carries, once and only once.
@@ -55,10 +55,16 @@ jobs:
       - name: Refuse a version main does not carry
         run: |
           set -euo pipefail
-          manifest="$(node --print 'require("./package.json").version')"
-          if [ "${manifest}" != "${VERSION}" ]; then
-            echo "main is at ${manifest}; you asked to tag ${VERSION}." >&2
-            echo "Merge the bump pull request for ${VERSION} first." >&2
+          for manifest in packages/*/package.json; do
+            version="$(node --print "require('./${manifest}').version")"
+            if [ "${version}" != "${VERSION}" ]; then
+              echo "${manifest} is at ${version}; you asked to tag ${VERSION}." >&2
+              echo "Merge the bump pull request for ${VERSION} first." >&2
+              exit 1
+            fi
+          done
+          if ! grep -rqF "github:AmbiqAI/helia-ui#v${VERSION}&path:/packages/core" packages/*/package.json; then
+            echo "No package pins core to v${VERSION}; the bump pull request sets it." >&2
             exit 1
           fi
           if ! grep -Fxq "## What changed in ${VERSION}" RELEASE.md; then
@@ -148,4 +154,8 @@ jobs:
             --title "helia-ui ${VERSION}" \
             --notes-file "${RUNNER_TEMP}/notes.md" \
             ${prerelease}
-          echo "Consumers pin this tag: \"@ambiqai/helia-ui\": \"github:AmbiqAI/helia-ui#v${VERSION}\"" >>"${GITHUB_STEP_SUMMARY}"
+          {
+            echo "Sites install packages from this tag with pnpm:"
+            echo ""
+            echo "    pnpm add \"github:AmbiqAI/helia-ui#v${VERSION}&path:/packages/astro\""
+          } >>"${GITHUB_STEP_SUMMARY}"

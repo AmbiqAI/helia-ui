@@ -1,0 +1,67 @@
+{
+  "name": "@ambiqai/helia-ui-core",
+  "version": "0.2.0",
+  "description": "Framework-free core of the HELIA design system: tokens, CSS layers, models and shell logic shared by the Astro and Svelte packages",
+  "license": "BSD-3-Clause",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./semantic.css": "./semantic.css",
+    "./recipes.css": "./recipes.css",
+    "./site-theme.css": "./site-theme.css",
+    "./starlight.css": "./starlight.css",
+    "./starlight-tailwind.css": "./starlight-tailwind.css",
+    "./mermaid.css": "./mermaid.css",
+    "./tailwind.css": "./tailwind.css",
+    "./shadcn.css": "./shadcn.css",
+    "./ambiq-logo.svg": "./ambiq-logo.svg",
+    "./callout-tones": "./callout-tones.ts",
+    "./chart-plot-spec": "./chart-plot-spec.ts",
+    "./rendition": "./rendition.ts",
+    "./reference-model": "./reference-model.ts",
+    "./ref-index-model": "./ref-index-model.ts",
+    "./header-hub": "./header-hub.ts",
+    "./header-title": "./header-title.ts",
+    "./sections": "./sections.ts",
+    "./discoverability": "./discoverability.ts",
+    "./discoverability-head": "./discoverability-head.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.css",
+    "*.ts",
+    "!*.test.ts",
+    "ambiq-logo.svg",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/roboto": "5.3.0",
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1"
+  },
+  "peerDependencies": {
+    "tailwindcss": "^4.3.3"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3"
+  }
+}

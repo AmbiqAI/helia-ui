@@ -1,11 +1,11 @@
 # Contributing
 
-Use Node 24 and npm 11.19.0, as recorded in `.nvmrc` and `packageManager`.
-Install both dependency trees:
+Use Node 24 and the pnpm recorded in the root `packageManager` (Corepack or
+a global pnpm reads it). One install at the root covers every package and the
+gallery:
 
 ```sh
-npm ci
-npm ci --prefix docs
+pnpm install --frozen-lockfile
 ```
 
 Enable the tracked hooks explicitly:
@@ -20,18 +20,18 @@ by package installation and do not change a consumer's Git configuration.
 The pre-commit hook checks staged formatting, whitespace and JavaScript syntax.
 It reads the index, so partially staged files are checked as they will be
 committed. The commit-msg hook requires conventional commit subjects and rejects
-attribution trailers. The pre-push hook runs package validation and the React and
-gallery type checks. Install both trees before pushing. CI remains authoritative
+attribution trailers. The pre-push hook runs validation and the type checks of
+every package. Install before pushing. CI remains authoritative
 because local hooks can be bypassed.
 
 Before requesting review, run:
 
 ```sh
-npm run validate
-npm run typecheck
-npm run docs:check
-npm run docs:build
-npm run docs:test
+pnpm run validate
+pnpm run typecheck
+pnpm run check
+pnpm run build
+pnpm run test:e2e
 ```
 
 Keep component data and product copy in consuming sites. Shared components own
@@ -44,6 +44,7 @@ history and prose that restates the code. Preserve public API documentation,
 units, error behavior and non-obvious compatibility constraints. Deferred work
 must name its issue with `TODO(#123)`.
 
-Regenerate lockfiles with the pinned npm and prove both with fresh installs.
+Regenerate the lockfile with `pnpm install` and prove it with
+`pnpm install --frozen-lockfile`. Never edit it by hand.
 Do not edit generated reference metadata or notice files by hand. Follow
 [RELEASE.md](RELEASE.md) for publication; a merge is not a package release.

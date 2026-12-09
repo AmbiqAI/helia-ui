@@ -8,9 +8,10 @@
  * machine, and missing only for the consumer. That has broken a site before.
  *
  * Run against a scratch project outside the repository that has already
- * installed the packed tarball:
+ * installed the package (see install-consumer.mjs):
  *
- *   node .github/scripts/verify-package.mjs --consumer /tmp/consumer
+ *   node .github/scripts/verify-package.mjs --consumer /tmp/consumer \
+ *     [--package @ambiqai/helia-ui-svelte]
  *
  * Three questions, all asked of the installed tree alone:
  *   - does every `exports` target resolve to a file that shipped;
@@ -37,7 +38,10 @@ import process from 'node:process';
 import { parseArgs } from 'node:util';
 
 const { values } = parseArgs({
-  options: { consumer: { type: 'string' } },
+  options: {
+    consumer: { type: 'string' },
+    package: { type: 'string', default: '@ambiqai/helia-ui' },
+  },
 });
 
 if (!values.consumer) {
@@ -45,7 +49,7 @@ if (!values.consumer) {
   process.exit(2);
 }
 
-const PACKAGE_NAME = '@ambiqai/helia-ui';
+const PACKAGE_NAME = values.package;
 const INSTALLED = resolve(values.consumer, 'node_modules', PACKAGE_NAME);
 
 if (!existsSync(join(INSTALLED, 'package.json'))) {
@@ -63,7 +67,7 @@ const fail = (message) => failures.push(message);
 
 /* The installed tree, so that a wildcard export can be answered by what is
  * there rather than by what the repository would have offered. */
-const SCANNED = new Set(['.astro', '.mjs', '.ts', '.tsx']);
+const SCANNED = new Set(['.astro', '.js', '.mjs', '.svelte', '.ts', '.tsx']);
 const shipped = [];
 
 const walk = (dir) => {
@@ -111,11 +115,19 @@ for (const [subpath, value] of Object.entries(manifest.exports ?? {})) {
 const consumerRequire = createRequire(
   join(resolve(values.consumer), 'package.json'),
 );
-for (const subpath of [
-  'astro/ReferenceBrowser',
-  'react/reference-browser',
-  'astro/Landing',
-]) {
+const REQUIRED_ENTRIES = {
+  '@ambiqai/helia-ui': [
+    'astro/ReferenceBrowser',
+    'react/reference-browser',
+    'astro/Landing',
+  ],
+  '@ambiqai/helia-ui-svelte': [
+    'parts/ReferenceBrowser',
+    'ui/ref-index',
+    'parts/Landing',
+  ],
+};
+for (const subpath of REQUIRED_ENTRIES[PACKAGE_NAME] ?? []) {
   try {
     consumerRequire.resolve(`${PACKAGE_NAME}/${subpath}`);
   } catch {
@@ -187,58 +199,65 @@ for (const file of shipped) {
   }
 }
 
-const fixture = mkdtempSync(join(resolve(values.consumer), 'discoverability-'));
-try {
-  const dist = join(fixture, 'dist');
-  mkdirSync(dist);
-  writeFileSync(
-    join(dist, 'content-index.json'),
-    JSON.stringify({
-      base: '/',
-      routes: [{ route: '/', markdown: '/index.md' }],
-    }),
-  );
-  writeFileSync(
-    join(dist, 'index.html'),
-    '<title>Fixture</title><link rel="canonical" href="https://example.com/"><meta name="description" content="Fixture"><meta property="og:title" content="Fixture"><meta property="og:description" content="Fixture"><meta property="og:image" content="https://example.com/image.svg">',
-  );
-  writeFileSync(join(dist, 'index.md'), '# Fixture');
-  for (const name of [
-    'llms.txt',
-    'llms-full.txt',
-    'sitemap-index.xml',
-    'robots.txt',
-  ]) {
-    writeFileSync(join(dist, name), '/index.md');
-  }
-  const command = join(
-    resolve(values.consumer),
-    'node_modules/.bin/helia-ui-check-discoverability',
-  );
-  const run = () =>
-    spawnSync(process.execPath, [command, '--root', fixture], {
-      cwd: values.consumer,
-      encoding: 'utf8',
-      timeout: 60000,
-    });
-  const valid = run();
-  if (valid.status !== 0)
-    fail(
-      `Installed discoverability command rejected a valid fixture: ${valid.stderr}`,
+/* The discoverability command is the Astro package's; the Svelte package
+   writes the same artifacts from its Vite plugin and ships no command. */
+const fixture = manifest.bin?.['helia-ui-check-discoverability']
+  ? mkdtempSync(join(resolve(values.consumer), 'discoverability-'))
+  : null;
+if (fixture)
+  try {
+    const dist = join(fixture, 'dist');
+    mkdirSync(dist);
+    writeFileSync(
+      join(dist, 'content-index.json'),
+      JSON.stringify({
+        base: '/',
+        routes: [{ route: '/', markdown: '/index.md' }],
+      }),
     );
-  rmSync(join(dist, 'robots.txt'));
-  const invalid = run();
-  if (
-    invalid.status === 0 ||
-    !invalid.stderr.includes('robots.txt is missing')
-  ) {
-    fail(
-      'Installed discoverability command did not reject a missing artifact.',
+    writeFileSync(
+      join(dist, 'index.html'),
+      '<title>Fixture</title><link rel="canonical" href="https://example.com/"><meta name="description" content="Fixture"><meta property="og:title" content="Fixture"><meta property="og:description" content="Fixture"><meta property="og:image" content="https://example.com/image.svg">',
     );
+    writeFileSync(join(dist, 'index.md'), '# Fixture');
+    for (const name of [
+      'llms.txt',
+      'llms-full.txt',
+      'sitemap-index.xml',
+      'robots.txt',
+    ]) {
+      writeFileSync(join(dist, name), '/index.md');
+    }
+    const command = join(
+      resolve(values.consumer),
+      'node_modules/.bin/helia-ui-check-discoverability',
+    );
+    const run = () =>
+      /* Run as the shell does: pnpm writes a shell shim under .bin, not a link
+         to the script, so it is not something node can load. */
+      spawnSync(command, ['--root', fixture], {
+        cwd: values.consumer,
+        encoding: 'utf8',
+        timeout: 60000,
+      });
+    const valid = run();
+    if (valid.status !== 0)
+      fail(
+        `Installed discoverability command rejected a valid fixture: ${valid.stderr}`,
+      );
+    rmSync(join(dist, 'robots.txt'));
+    const invalid = run();
+    if (
+      invalid.status === 0 ||
+      !invalid.stderr.includes('robots.txt is missing')
+    ) {
+      fail(
+        'Installed discoverability command did not reject a missing artifact.',
+      );
+    }
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
   }
-} finally {
-  rmSync(fixture, { recursive: true, force: true });
-}
 
 if (failures.length > 0) {
   console.error(
