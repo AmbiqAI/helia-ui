@@ -25,15 +25,21 @@
   {...restProps}
 >
   {#snippet children({ checked, indeterminate })}
-    <div
-      data-slot="checkbox-indicator"
-      class="grid place-content-center text-current transition-none"
-    >
-      {#if checked}
-        <CheckIcon class="size-3.5" />
-      {:else if indeterminate}
-        <MinusIcon class="size-3.5" />
-      {/if}
-    </div>
+    <!-- Radix's indicator, which helia-ui's React checkbox renders: a span
+         present only while there is a mark to show, carrying the state. -->
+    {#if checked || indeterminate}
+      <span
+        data-slot="checkbox-indicator"
+        data-state={checked ? 'checked' : 'indeterminate'}
+        class="grid place-content-center text-current transition-none"
+        style="pointer-events: none"
+      >
+        {#if checked}
+          <CheckIcon class="size-3.5" />
+        {:else}
+          <MinusIcon class="size-3.5" />
+        {/if}
+      </span>
+    {/if}
   {/snippet}
 </CheckboxPrimitive.Root>

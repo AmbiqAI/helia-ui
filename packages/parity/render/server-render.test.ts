@@ -56,6 +56,27 @@ function compare(id: string, astro: string, svelte: string) {
   const left = normalizeHtml(astro);
   const right = normalizeHtml(svelte);
   const entry = allowed('server-render', id);
+  if (entry?.only) {
+    /* Only the reviewed difference may remain: with it left out, the two
+       have to match, and without it they have to differ. */
+    const leftRest = normalizeHtml(astro, entry.only);
+    const rightRest = normalizeHtml(svelte, entry.only);
+    const stale = left === right;
+    const rest = leftRest !== rightRest;
+    outcomes.push({
+      id,
+      status: stale || rest ? 'fail' : 'allowed',
+      detail: rest
+        ? `beyond the allowlisted difference:\nastro:\n${leftRest}\n\nsvelte:\n${rightRest}`
+        : entry.reason,
+    });
+    expect(
+      stale,
+      `${id} is allowlisted but now matches; remove its entry`,
+    ).toBe(false);
+    expect(rightRest).toBe(leftRest);
+    return;
+  }
   if (entry) {
     outcomes.push({
       id,

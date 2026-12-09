@@ -14,6 +14,7 @@
  */
 import { parseFragment } from 'parse5';
 import type { DefaultTreeAdapterMap } from 'parse5';
+import type { Ignore } from '../allowlist.ts';
 
 type Node = DefaultTreeAdapterMap['childNode'];
 type Parent = DefaultTreeAdapterMap['parentNode'];
@@ -31,7 +32,21 @@ const ID_REFS = new Set([
 /* Elements that are a renderer's plumbing, not the part's markup. */
 const UNWRAP = new Set(['astro-island', 'astro-slot', 'astro-static-slot']);
 
-export function normalizeHtml(html: string): string {
+/* `tag` or `tag[attribute]`, the forms an allowlist entry uses. */
+function matches(
+  element: DefaultTreeAdapterMap['element'],
+  selector: string,
+): boolean {
+  const [, tag, attribute] = /^([a-z0-9-]+)(?:\[([a-z0-9-]+)\])?$/.exec(
+    selector,
+  ) ?? [, selector];
+  return (
+    element.tagName === tag &&
+    (!attribute || element.attrs.some(({ name }) => name === attribute))
+  );
+}
+
+export function normalizeHtml(html: string, ignore: Ignore = {}): string {
   const fragment = parseFragment(html.trim());
   const ids = new Map<string, string>();
   const idFor = (value: string) =>
@@ -63,6 +78,8 @@ export function normalizeHtml(html: string): string {
         )
       )
         continue;
+      if (ignore.elements?.some((selector) => matches(element, selector)))
+        continue;
       if (UNWRAP.has(element.tagName)) {
         walk(element, depth);
         continue;
@@ -70,13 +87,20 @@ export function normalizeHtml(html: string): string {
       const attributes = element.attrs
         .filter(
           ({ name }) =>
-            !name.startsWith('data-astro-') && name !== 'data-svelte-h',
+            !name.startsWith('data-astro-') &&
+            name !== 'data-svelte-h' &&
+            !ignore.attributes?.includes(name),
         )
         .map(({ name, value }) => {
           if (name === 'class')
             value = value
               .split(/\s+/)
-              .filter((token) => token && !SCOPING.test(token))
+              .filter(
+                (token) =>
+                  token &&
+                  !SCOPING.test(token) &&
+                  !ignore.classes?.includes(token),
+              )
               .sort()
               .join(' ');
           else if (ID_REFS.has(name)) value = idFor(value);
