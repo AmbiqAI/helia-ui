@@ -82,11 +82,11 @@
   <h3>Svelte component</h3>
   <Tabs.Root value="install">
     <Tabs.List variant="line">
-      <Tabs.Trigger value="install">npm</Tabs.Trigger>
+      <Tabs.Trigger value="install">pnpm</Tabs.Trigger>
       <Tabs.Trigger value="import">Import</Tabs.Trigger>
     </Tabs.List>
     <Tabs.Content value="install">
-      <p>npm install @ambiqai/helia-ui-svelte</p>
+      <p>pnpm add "github:AmbiqAI/helia-ui#v0.2.0&path:/packages/svelte"</p>
     </Tabs.Content>
     <Tabs.Content value="import">
       <p>import Button from '@ambiqai/helia-ui-svelte/parts/Button'</p>

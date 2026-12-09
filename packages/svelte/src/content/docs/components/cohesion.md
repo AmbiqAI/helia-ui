@@ -83,7 +83,7 @@ no shadcn counterpart, so only the three shapes that do correspond are shown.
   <CodeTabs
     ariaLabel="Install the package"
     tabs={[
-      { label: 'npm', language: 'sh', code: 'npm install @ambiqai/helia-ui-svelte' },
+      { label: 'pnpm', language: 'sh', code: 'pnpm add "github:AmbiqAI/helia-ui#v0.2.0&path:/packages/svelte"' },
       {
         label: 'Import',
         language: 'ts',

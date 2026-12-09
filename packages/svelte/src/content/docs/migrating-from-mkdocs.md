@@ -14,8 +14,8 @@ counterpart here. This page is the mapping, one section per feature, so a
 conversion is mechanical rather than a judgment call each time.
 
 Start from `templates/product-docs` in this package: it is a SvelteKit site
-with the mdsvex plugin, the shell, the Tailwind entry, the product accent and a
-Pages workflow already wired. Copy it in as the product repository's `docs/`, then
+with the mdsvex plugin, the shell, the Tailwind entry and the product accent
+already wired. Copy it in as the product repository's `docs/`, then
 move content into it.
 
 <Aside type="note" title="Not covered here">
@@ -26,19 +26,20 @@ move content into it.
 
 ## Converter
 
-Most of this page is mechanical, so the package ships it as a command. It reads
-a MkDocs `docs_dir` and writes a directory of mdsvex pages:
+Most of this page is mechanical, so it is a command. It reads a MkDocs
+`docs_dir` and writes a directory of pages:
 
 ```sh
-npx helia-ui-mkdocs-convert --docs docs --out src/content/docs \
+pnpm exec helia-ui-mkdocs-convert --docs docs --out src/content/docs \
   --base /PRODUCT-REPO-NAME --public public \
   --sidebar src/generated/docs-sidebar.json
 ```
 
-<Aside type="note" title="Still being ported">
-  The converter lives in helia-ui's repository, where it writes Starlight MDX.
-  The Svelte converter will write the mdsvex pages this page describes, with
-  the same options.
+<Aside type="note" title="Not in this package yet">
+  The converter is the Astro package's `helia-ui-mkdocs-convert`, in
+  `packages/astro` of this repository, and it writes Starlight MDX. This
+  package has no converter of its own yet, so the mdsvex pages this page
+  describes are not written by a command. One would take the same options.
 </Aside>
 
 <DataTable

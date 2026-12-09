@@ -8,11 +8,11 @@ description: The templates/web-app starter for streaming demo applications, the 
 </script>
 
 Live WebUSB and Bluetooth demos, streaming dashboards and interactive tooling
-are SvelteKit and TypeScript applications, not docs sites. They
+are Svelte, Vite and TypeScript applications, not docs sites. They
 consume `tokens.css`, `tailwind.css` and `ui/*` so they look like the docs that
 link to them, and they live in their own repositories.
 
-`templates/web-app/` is the starter. It ships a working example: a top bar with
+`packages/svelte/templates/web-app/` is the starter. It ships a working example: a top bar with
 a connection Badge and a theme toggle, a control Card with a source Select, a
 sample-rate Slider and a connect Button, a live SVG trace drawn with d3 and fed at 50 to
 250 Hz, and a status footer with toasts.
@@ -28,17 +28,23 @@ sample-rate Slider and a connect Button, a live SVG trace drawn with d3 and fed 
 | The thing you are building | Template |
 | --- | --- |
 | Product documentation, reference, guides | `templates/product-docs` |
+| The same, on Astro and Starlight with Svelte islands | `templates/product-docs-astro` |
 | Live hardware, streaming data, dashboards | `templates/web-app` |
 
-Both are repo-only: neither is in the package's `files`, so neither is in the
-published tarball. Copy them out of the repository.
+Both live in `packages/svelte/templates/` and are repo-only: neither is in the
+package's `files`, so a site that installs the package gets neither. Copy them
+out of `AmbiqAI/helia-ui`. Both install the package with pnpm from a release
+tag.
 
 ## What the starter wires up
 
-- *SvelteKit, Svelte 5 and strict TypeScript, built by `adapter-static`.* SSR
-  is off and the one page prerenders to an `index.html` shell, so the app runs
-  entirely in the browser with Svelte's full reactivity and SvelteKit's router.
-  `npm run check` is `svelte-check` and `npm run lint` is ESLint with the
+- *Svelte 5, Vite and strict TypeScript, with no SvelteKit.* `index.html`
+  loads `src/main.ts`, which mounts the app, so it runs entirely in the browser
+  with Svelte's full reactivity. `vite build` writes plain files any static
+  host serves, with a `404.html` that is the same shell so a deep link still
+  boots it. An app that grows into several pages adds a router or moves to
+  SvelteKit.
+  `pnpm run check` is `svelte-check` and `pnpm run lint` is ESLint with the
   type-checked typescript-eslint rules plus `eslint-plugin-svelte`.
 - *Tailwind v4 through `@tailwindcss/vite`*, with an entry that imports
   `tokens.css`, `semantic.css` and `tailwind.css` in the order the docs shell
@@ -46,7 +52,7 @@ published tarball. Copy them out of the repository.
   baseline from. `tailwind.css` and not `starlight-tailwind.css`: an app has no
   docs shell, so it needs none of the shell's `--sl-*` variable bridge.
 - *A theme toggle that owns `data-theme` on `<html>`.* Light, dark and system,
-  persisted, applied before first paint by a small script in `src/app.html`.
+  persisted, applied before first paint by a small script in `index.html`.
 - *A Pages-ready base path.* `vite.config.ts` reads `base` from `BASE_PATH`,
   so a project site's asset URLs carry the repository prefix.
 - *A Playwright smoke test* that loads the built app, starts the simulated

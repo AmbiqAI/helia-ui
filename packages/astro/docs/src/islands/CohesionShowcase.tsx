@@ -101,11 +101,13 @@ export default function CohesionShowcase() {
         <h3>React</h3>
         <Tabs defaultValue="install">
           <TabsList variant="line">
-            <TabsTrigger value="install">npm</TabsTrigger>
+            <TabsTrigger value="install">pnpm</TabsTrigger>
             <TabsTrigger value="import">Import</TabsTrigger>
           </TabsList>
           <TabsContent value="install">
-            <p>npm install @ambiqai/helia-ui</p>
+            <p>
+              pnpm add "github:AmbiqAI/helia-ui#v0.2.0&path:/packages/astro"
+            </p>
           </TabsContent>
           <TabsContent value="import">
             <p>

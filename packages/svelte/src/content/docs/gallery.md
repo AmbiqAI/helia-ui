@@ -80,7 +80,7 @@ it behind "Show code". Nothing here is a new component: the variants are
 modifiers on `Card` and the transitions are classes in `recipes.css`.
 
 The reference tables are on [Cards](/helia-ui/svelte/cards/) for the parts and in
-`docs/design-system.md` for the motion tokens and the site theme.
+[Foundations](/helia-ui/svelte/foundations/) for the motion tokens and the site theme.
 
 ## Tone
 
@@ -2957,7 +2957,7 @@ An API reference is generated, not written, and it is generated for four
 languages. The extractors differ, the model they produce does not, and these
 parts render the model: the same header, the same table, the same columns for
 a Python function, a C function and a TypeScript function. Everything below
-comes from one hand-written model in `src/lib/reference-gallery-model.ts`.
+comes from one hand-written model in `src/site/lib/reference-gallery-model.ts`.
 
 <Example
   title="RefSymbol, Python"

@@ -125,8 +125,8 @@ it; and `llms.txt` lists all of them. It runs in this site's `assert` step and
 in the hub's `validate`.
 
 ```sh
-npm run build
-node node_modules/@ambiqai/helia-ui/scripts/check-discoverability.mjs --root .
+pnpm run build
+pnpm exec helia-ui-check-discoverability --root .
 ```
 
 Astro's 404 page and its redirect stubs are skipped: neither has a source page,

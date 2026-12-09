@@ -54,7 +54,7 @@ than reaching the parts.
 griffe dump helia_aot --docstyle google -f > griffe.json
 
 # In the docs site:
-npx helia-ui-svelte-pyref \
+pnpm exec helia-ui-svelte-pyref \
   --input ../griffe.json \
   --out src/content/docs/reference/api \
   --public static \
@@ -209,7 +209,7 @@ drift and naming every file that is stale, missing or orphaned.
 
 ```yaml
 - run: uv run griffe dump helia_aot --docstyle google -f > griffe.json
-- run: npx helia-ui-svelte-pyref --input griffe.json --out docs/src/content/docs/reference/api --public docs/static --base /helia-aot/ --check
+- run: pnpm exec helia-ui-svelte-pyref --input griffe.json --out docs/src/content/docs/reference/api --public docs/static --base /helia-aot/ --check
 ```
 
 Put it in the same workflow that builds the docs. A docstring edited without

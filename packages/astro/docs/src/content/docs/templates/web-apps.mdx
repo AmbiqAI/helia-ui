@@ -10,7 +10,7 @@ are React and TypeScript applications built with Vite, not Starlight sites. They
 consume `tokens.css`, `tailwind.css` and `react/*` so they look like the docs
 that link to them, and they live in their own repositories.
 
-`templates/web-app/` is the starter. It ships a working example: a top bar with
+`packages/astro/templates/web-app/` is the starter. It ships a working example: a top bar with
 a connection Badge and a theme toggle, a control Card with a source Select, a
 sample-rate Slider and a connect Button, a live Recharts trace fed at 50 to 250
 Hz, and a status footer with toasts.
@@ -28,13 +28,15 @@ Hz, and a status footer with toasts.
 | Product documentation, reference, guides  | `templates/product-docs` |
 | Live hardware, streaming data, dashboards | `templates/web-app`      |
 
-Both are repo-only: neither is in the package's `files`, so neither is in the
-published tarball. Copy them out of `AmbiqAI/helia-ui`.
+Both live in `packages/astro/templates/` and are repo-only: neither is in the
+package's `files`, so a site that installs the package gets neither. Copy them
+out of `AmbiqAI/helia-ui`. Both install the package with pnpm from a release
+tag.
 
 ## What the starter wires up
 
-- **Vite, React 19 and strict TypeScript.** `npm run check` is `tsc --noEmit`
-  and `npm run lint` is ESLint with the type-checked typescript-eslint rules
+- **Vite, React 19 and strict TypeScript.** `pnpm run check` is `tsc --noEmit`
+  and `pnpm run lint` is ESLint with the type-checked typescript-eslint rules
   plus `eslint-plugin-react-hooks`.
 - **Tailwind v4 through `@tailwindcss/vite`**, with an entry that imports
   `tokens.css`, `semantic.css` and `tailwind.css` in the order the Starlight

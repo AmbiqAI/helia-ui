@@ -71,7 +71,7 @@ the project's call: the generator publishes what Doxygen emitted.
 doxygen Doxyfile
 
 # In the docs site:
-npx helia-ui-svelte-doxyref \
+pnpm exec helia-ui-svelte-doxyref \
   --xml ../build/xml \
   --out src/content/docs/reference/api \
   --public static \
@@ -232,7 +232,7 @@ exiting 1 on drift and naming every file that is stale, missing or orphaned.
 
 ```yaml
 - run: doxygen Doxyfile
-- run: npx helia-ui-svelte-doxyref --xml build/xml --out docs/src/content/docs/reference/api --public docs/static --base /helia-sdk/ --check
+- run: pnpm exec helia-ui-svelte-doxyref --xml build/xml --out docs/src/content/docs/reference/api --public docs/static --base /helia-sdk/ --check
 ```
 
 Put it in the same workflow that builds the docs. A comment edited without

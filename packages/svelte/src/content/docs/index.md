@@ -12,15 +12,26 @@ developer surfaces: the tokens, the Svelte parts, the shadcn-svelte components,
 and the mdsvex docs theme. It is a SvelteKit library, so a consuming site's
 bundler reads the stylesheets and components directly.
 
+It is one package of the helia-ui monorepo. The tokens, sheets and models live
+in `@ambiqai/helia-ui-core`, which this package depends on at the same tag and
+re-exports under the paths below, and `@ambiqai/helia-ui` renders the same
+parts in Astro and React, with [its own gallery](https://ambiqai.github.io/helia-ui/).
+
 This site is one of its consumers. Every page here is an mdsvex document that
 reaches the package through its parts, its components and the mdsvex plugin,
 so what you read on a page is what an unrelated site gets.
 
 ## Install
 
+The package is not published to a registry. A site installs it with pnpm from
+a release tag of the monorepo, naming the package's directory:
+
 ```bash
-npm install @ambiqai/helia-ui-svelte
+pnpm add "github:AmbiqAI/helia-ui#v0.2.0&path:/packages/svelte"
 ```
+
+It depends on `@ambiqai/helia-ui-core` at the same tag, so pnpm installs one
+core for the site.
 
 The consuming site supplies the toolchain. These are peer dependencies and the
 site needs the same majors:
@@ -104,6 +115,7 @@ export default defineConfig({
 | `./markdown` | The `heliaMarkdown()` mdsvex plugin |
 | `./markdown/vite` | The Vite plugin that serves the code blocks' stylesheet and script |
 | `./discoverability/vite` | The Vite plugin that writes the Markdown renditions, `llms.txt`, the sitemap and the search index |
+| `./astro` | `heliaSvelteOptions()` and `zeroWeightScope()`, the compiler setup for Svelte islands on an Astro site |
 | `./styles/tokens.css` | Primitives for both themes, and the mapping onto the shell's `--sl-*` variables |
 | `./styles/semantic.css` | Spacing, radius, type, weight, leading, ink, surfaces, tones |
 | `./styles/recipes.css` | `helia-surface`, `chip`, `eyebrow`, `button`, `card`, `badge`, `media`, and the focus and hover recipes |
@@ -139,16 +151,20 @@ which is what lets utilities follow the theme toggle.
 
 ## Templates
 
-Two starters live in the repository's `templates/` directory rather than in
-the published tarball, so a new surface begins wired up rather than assembled
-by hand.
+Three starters live in the repository's `packages/svelte/templates/` rather
+than in what a site installs, so a new surface begins wired up rather than
+assembled by hand.
 
 [*Docs sites*](/helia-ui/svelte/templates/docs-sites/) (`templates/product-docs`) is
 a SvelteKit site with the mdsvex plugin, the shell, the Tailwind entry, KaTeX
 and search already in place.
 
+[*Astro with Svelte islands*](/helia-ui/svelte/templates/docs-sites/#astro-with-svelte-islands) (`templates/product-docs-astro`)
+is a Starlight site that renders the Astro parts for its static content and
+these components as islands.
+
 [*Web apps*](/helia-ui/svelte/templates/web-apps/) (`templates/web-app`) is a
-SvelteKit and TypeScript application for live hardware and streaming data: a
+Svelte, Vite and TypeScript application for live hardware and streaming data: a
 worker that produces samples, a ring buffer that publishes one frame at a time,
 an SVG trace drawn with d3, and the `Source` interface a device driver implements. Docs
 and marketing pages ship no JavaScript of their own; an app's bar is

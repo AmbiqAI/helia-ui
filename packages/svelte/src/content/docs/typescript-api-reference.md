@@ -54,7 +54,7 @@ runs the compiler itself, so a site build needs no toolchain.
 npx typedoc --json build/api.json --entryPoints src/index.ts
 
 # In the docs site:
-npx helia-ui-svelte-tsref \
+pnpm exec helia-ui-svelte-tsref \
   --json ../build/api.json \
   --out src/content/docs/reference/api \
   --public static \
@@ -232,7 +232,7 @@ exiting 1 on drift and naming every file that is stale, missing or orphaned.
 
 ```yaml
 - run: npx typedoc --json build/api.json
-- run: npx helia-ui-svelte-tsref --json build/api.json --out docs/src/content/docs/reference/api --public docs/static --base /helia-sdk/ --check
+- run: pnpm exec helia-ui-svelte-tsref --json build/api.json --out docs/src/content/docs/reference/api --public docs/static --base /helia-sdk/ --check
 ```
 
 Put it in the same workflow that builds the docs. A comment edited without

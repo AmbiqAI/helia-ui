@@ -28,7 +28,7 @@ Most of this page is mechanical, so the package ships it as a command. It reads
 a MkDocs `docs_dir` and writes a Starlight content collection:
 
 ```sh
-npx helia-ui-mkdocs-convert --docs docs --out src/content/docs \
+pnpm exec helia-ui-mkdocs-convert --docs docs --out src/content/docs \
   --base /PRODUCT-REPO-NAME --public public \
   --sidebar src/generated/docs-sidebar.json
 ```

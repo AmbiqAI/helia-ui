@@ -10,15 +10,26 @@ surfaces: the tokens, the Astro parts, the shadcn React components, and the
 Starlight theme. It ships as source with no build step, so a consuming site's
 bundler reads the stylesheets and components directly.
 
+It is one package of the helia-ui monorepo. The tokens, sheets and models live
+in `@ambiqai/helia-ui-core`, which this package depends on at the same tag and
+re-exports under the paths below, and `@ambiqai/helia-ui-svelte` renders the
+same parts in Svelte, with [its own gallery](https://ambiqai.github.io/helia-ui/svelte/).
+
 This site is one of its consumers. Every page here reaches the package through
 the export map and the Starlight plugin, never by relative path, so what you
 read on a page is what an unrelated site gets.
 
 ## Install
 
+The package is not published to a registry. A site installs it with pnpm from
+a release tag of the monorepo, naming the package's directory:
+
 ```bash
-npm install @ambiqai/helia-ui
+pnpm add "github:AmbiqAI/helia-ui#v0.2.0&path:/packages/astro"
 ```
+
+It depends on `@ambiqai/helia-ui-core` at the same tag, so pnpm installs one
+core for the site.
 
 Because the package ships source rather than a bundle, the consuming site
 supplies the toolchain. These are peer dependencies and the site needs the same
@@ -26,8 +37,8 @@ majors:
 
 | Peer                 | Range     |
 | -------------------- | --------- |
-| `astro`              | `^7.0.2`  |
-| `@astrojs/starlight` | `^0.41.5` |
+| `astro`              | `^7.2.10` |
+| `@astrojs/starlight` | `^0.42.2` |
 | `react`              | `^19`     |
 | `react-dom`          | `^19`     |
 | `tailwindcss`        | `^4.3.3`  |
@@ -114,11 +125,14 @@ which is what lets utilities follow the theme toggle.
 
 ## Templates
 
-Two starters ship in the repository rather than in the published tarball, so a
-new surface begins wired up rather than assembled by hand.
+Two starters live in the repository's `packages/astro/templates/` rather than in
+what a site installs, so a new surface begins wired up rather than assembled by
+hand.
 
 [**Docs sites**](/helia-ui/templates/docs-sites/) (`templates/product-docs`) is
 a Starlight site with the plugin, the Tailwind entry and KaTeX already in place.
+A Starlight site whose islands are Svelte rather than React starts from the
+Svelte package's `templates/product-docs-astro` instead.
 
 [**Web apps**](/helia-ui/templates/web-apps/) (`templates/web-app`) is a Vite,
 React and TypeScript application for live hardware and streaming data: a worker

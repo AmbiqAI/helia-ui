@@ -143,8 +143,8 @@ every route has a Markdown rendition beside it that keeps every destination
 the page links to.
 
 ```sh
-npm run build
-npm test
+pnpm run build
+pnpm test
 ```
 
 The not-found page is skipped: it has no source page.

@@ -3,7 +3,7 @@ title: Docs sites
 description: The templates/product-docs starter for a HELIA product documentation site.
 ---
 
-`templates/product-docs/` is a minimal Starlight site already wired to the
+`packages/astro/templates/product-docs/` is a minimal Starlight site already wired to the
 package. Copy it into a product repository as `docs/`, change the placeholders,
 and delete its README.
 
@@ -22,9 +22,18 @@ content is written relative so it follows `base` without repeating it. A
 root-relative link (`/install/`) will 404 in production; a relative one
 (`install/`) will not.
 
-This template is repo-only: it is not listed in the package's `files`, so it is
-not in the published tarball. Copy it out of `AmbiqAI/helia-ui`. Its own README
-carries the full instructions.
+It installs the package with pnpm from a release tag,
+`github:AmbiqAI/helia-ui#v0.2.0&path:/packages/astro`, which is already the
+entry in its `package.json`.
+
+This template is repo-only: it is not listed in the package's `files`, so a
+site that installs the package does not get it. Copy it out of
+`AmbiqAI/helia-ui`. Its own README carries the full instructions.
+
+A Starlight site whose islands are Svelte rather than React starts from
+`packages/svelte/templates/product-docs-astro/` instead: the same Astro parts
+for static content, with the Svelte package's components as islands. Its
+README covers it.
 
 Building something that streams from hardware rather than something that
 documents it? Use [the web app template](/helia-ui/templates/web-apps/) instead.
