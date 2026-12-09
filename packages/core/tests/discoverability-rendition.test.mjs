@@ -21,7 +21,7 @@ import {
   linkItem,
   renditionText,
   unescapeRendition,
-} from '../rendition.ts';
+} from '../rendition.js';
 import {
   collectSidecars,
   foreignBindings,
@@ -31,7 +31,7 @@ import {
   stripComments,
   stripEsm,
   stripExpressions,
-} from '../discoverability.ts';
+} from '../discoverability.js';
 
 const render = (body, options = {}) =>
   renderMarkdown(body, {

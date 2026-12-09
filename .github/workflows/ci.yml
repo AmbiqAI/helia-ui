@@ -271,9 +271,9 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # What a tag carries beyond main: the Svelte package's dist/ and core
-      # compiled for Node. The release commits it on a commit off main; here it
-      # goes on a throwaway commit the consumer can install from.
+      # What a tag carries beyond main: the Svelte package's dist/. The release
+      # commits it on a commit off main; here it goes on a throwaway commit the
+      # consumer can install from.
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -282,8 +282,8 @@ jobs:
         run: |
           set -euo pipefail
           node .github/scripts/release-build.mjs
-          git add packages/core/package.json packages/svelte/package.json
-          git add -f packages/core/dist packages/svelte/dist
+          git add packages/svelte/package.json
+          git add -f packages/svelte/dist
           git -c user.name=ci -c user.email=ci@localhost commit --quiet --no-verify -m "build: release artifacts"
           echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
 
@@ -304,6 +304,9 @@ jobs:
 
       - name: Verify the installed Svelte package
         run: node .github/scripts/verify-package.mjs --consumer "${RUNNER_TEMP}/consumer" --package @ambiqai/helia-ui-svelte
+
+      - name: Load the config-time entry points in plain Node
+        run: node .github/scripts/import-config-entries.mjs --consumer "${RUNNER_TEMP}/consumer"
 
   security:
     name: Dependency audit

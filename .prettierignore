@@ -15,3 +15,5 @@ packages/svelte/src/lib/styles/starlight/
 packages/svelte/src/content/
 # Parity run output, rewritten by every run.
 packages/parity/reports/
+# Generated from the JSDoc beside them by core's `declarations` script.
+packages/core/*.d.ts

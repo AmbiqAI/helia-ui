@@ -10,30 +10,37 @@ this file covers what is particular to core.
 | Path                                              | What it is                                                    |
 | ------------------------------------------------- | ------------------------------------------------------------- |
 | `*.css`                                           | Tokens and layers, in order: tokens, semantic, recipes        |
-| `callout-tones.ts`, `rendition.ts`                | Callout tones and the rendition model                         |
+| `callout-tones.ts`, `rendition.js`                | Callout tones and the rendition model                         |
 | `reference-model.ts`, `ref-index-model.ts`        | The API reference and reference index models                  |
 | `chart-plot-spec.ts`                              | The chart contract both renderers draw from                   |
 | `header-hub.ts`, `header-title.ts`, `sections.ts` | Shell header and section logic                                |
-| `discoverability.ts`, `discoverability-head.ts`   | Markdown renditions, `llms.txt`, sitemap, RSS, JSON-LD        |
+| `discoverability.js`, `discoverability-head.js`   | Markdown renditions, `llms.txt`, sitemap, RSS, JSON-LD        |
+| `*.d.ts`                                          | Generated from the JSDoc of the `.js` modules beside them     |
 | `ambiq-logo.svg`                                  | The logo the discoverability writer puts in Open Graph images |
 
 ## Environment
 
-Core is source only on main: TypeScript and CSS, no build step, typechecked
-with `pnpm --filter @ambiqai/helia-ui-core run typecheck`. A release tag adds
-`dist/`, written by `.github/scripts/release-build.mjs`, because Node will not
-strip types from a `.ts` file under `node_modules` and the Svelte package's Vite
-plugins import core from a site's `vite.config.ts`. Never commit `dist/` to a
-branch.
+Core has no build step, on main or on a tag: a site installs it from git as
+it is. Most of it is TypeScript, which the site's own build compiles.
 
-Write imports between core's own files with the `.ts` extension. The release
-build rewrites them to `.js`.
+The modules a site's Vite config loads, `discoverability.js`,
+`discoverability-head.js` and `rendition.js`, are JavaScript with JSDoc types
+instead. The config's imports from node_modules are loaded by Node itself, and
+Node will not strip types from a `.ts` file under `node_modules`. Keep them
+JavaScript, and keep anything they import JavaScript too; CI's consumer job
+imports the config-time entry points with plain Node to catch a slip.
+
+`pnpm --filter @ambiqai/helia-ui-core run typecheck` checks the TypeScript
+and the JSDoc (`checkJs`), and fails if a committed `.d.ts` no longer matches
+its module; `run declarations` rewrites them. Write imports between core's own
+files with the extension the file has.
 
 ## Running things
 
-Core has no suite of its own beyond `typecheck`. The Astro and Svelte unit
-suites and both galleries exercise it, so after a change run the root
-commands in the root `AGENTS.md`, not only this package's.
+`pnpm --filter @ambiqai/helia-ui-core test` runs core's own unit suite in
+`tests/`. The Astro and Svelte suites and both galleries exercise it too, so
+after a change run the root commands in the root `AGENTS.md`, not only this
+package's.
 
 ## Releasing
 

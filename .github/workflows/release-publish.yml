@@ -145,8 +145,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # Main carries source only. A site installs the Svelte package from its
-      # dist/ and loads core from Node, so the tag points at one commit on top
-      # of the verified one that adds exactly those build outputs.
+      # dist/, so the tag points at one commit on top of the verified one that
+      # adds exactly that build output.
       - name: Build the release commit
         id: release
         env:
@@ -157,8 +157,8 @@ jobs:
         run: |
           set -euo pipefail
           node .github/scripts/release-build.mjs
-          git add packages/core/package.json packages/svelte/package.json
-          git add -f packages/core/dist packages/svelte/dist
+          git add packages/svelte/package.json
+          git add -f packages/svelte/dist
           git commit --quiet -m "build: release artifacts for v${VERSION}"
           echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
 

@@ -19,15 +19,15 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
-import type { RenditionKind } from './rendition.ts';
-import { OG_IMAGE_SIZE } from './discoverability-head.ts';
+/** @import { RenditionKind } from './rendition.js' */
+import { OG_IMAGE_SIZE } from './discoverability-head.js';
 
 export {
   markdownHref,
   ogImageHref,
   OG_IMAGE_SIZE,
   serializeJsonLd,
-} from './discoverability-head.ts';
+} from './discoverability-head.js';
 import {
   RENDITION_ATTRIBUTE,
   codeFence,
@@ -39,29 +39,29 @@ import {
   stripBlockControl,
   stripControl,
   unescapeRendition,
-} from './rendition.ts';
+} from './rendition.js';
 
-export interface HeliaDiscoverabilityOptions {
-  /** Per-page Open Graph image, generated at build. Default `true`. */
-  ogImage?: boolean;
-  /** WebSite, Organization, TechArticle and BreadcrumbList. Default `true`. */
-  jsonLd?: boolean;
-  /** `<route>/index.md` renditions and the `alternate` link. Default `true`. */
-  markdown?: boolean;
-  /** `llms.txt`, `llms-full.txt` and `content-index.json`. Default `true`. */
-  llms?: boolean;
-}
+/**
+ * @typedef {object} HeliaDiscoverabilityOptions
+ * @property {boolean} [ogImage] Per-page Open Graph image, generated at build. Default `true`.
+ * @property {boolean} [jsonLd] WebSite, Organization, TechArticle and BreadcrumbList. Default `true`.
+ * @property {boolean} [markdown] `<route>/index.md` renditions and the `alternate` link. Default `true`.
+ * @property {boolean} [llms] `llms.txt`, `llms-full.txt` and `content-index.json`. Default `true`.
+ */
 
-export interface ResolvedDiscoverability {
-  ogImage: boolean;
-  jsonLd: boolean;
-  markdown: boolean;
-  llms: boolean;
-}
+/**
+ * @typedef {object} ResolvedDiscoverability
+ * @property {boolean} ogImage
+ * @property {boolean} jsonLd
+ * @property {boolean} markdown
+ * @property {boolean} llms
+ */
 
-export function resolveDiscoverability(
-  options: HeliaDiscoverabilityOptions | false | undefined,
-): ResolvedDiscoverability {
+/**
+ * @param {HeliaDiscoverabilityOptions | false | undefined} options
+ * @returns {ResolvedDiscoverability}
+ */
+export function resolveDiscoverability(options) {
   if (options === false) {
     return { ogImage: false, jsonLd: false, markdown: false, llms: false };
   }
@@ -74,39 +74,43 @@ export function resolveDiscoverability(
   return { ogImage, jsonLd, markdown, llms };
 }
 
-/** A sidebar entry as Starlight hands it back from `config:setup`. */
-export interface SidebarItem {
-  label?: string;
-  slug?: string;
-  link?: string;
-  items?: SidebarItem[];
-  autogenerate?: { directory?: string; collapsed?: boolean };
-  collapsed?: boolean;
-}
+/**
+ * A sidebar entry as Starlight hands it back from `config:setup`.
+ *
+ * @typedef {object} SidebarItem
+ * @property {string} [label]
+ * @property {string} [slug]
+ * @property {string} [link]
+ * @property {SidebarItem[]} [items]
+ * @property {{ directory?: string; collapsed?: boolean }} [autogenerate]
+ * @property {boolean} [collapsed]
+ */
 
-interface PageRecord {
-  slug: string;
-  route: string;
-  url: string;
-  title: string;
-  description: string | undefined;
-  headings: string[];
-  sourcePath: string;
-  lastModified: string | null;
-  body: string;
-  /** The sidebar trail down to the page, or `null` if the sidebar omits it. */
-  sections: string[] | null;
-  /** What the built page's own parts stated, in document order. */
-  sidecars: readonly RenditionSidecar[];
-}
+/**
+ * @typedef {object} PageRecord
+ * @property {string} slug
+ * @property {string} route
+ * @property {string} url
+ * @property {string} title
+ * @property {string | undefined} description
+ * @property {string[]} headings
+ * @property {string} sourcePath
+ * @property {string | null} lastModified
+ * @property {string} body
+ * @property {string[] | null} sections The sidebar trail down to the page, or `null` if the sidebar omits it.
+ * @property {readonly RenditionSidecar[]} sidecars What the built page's own parts stated, in document order.
+ */
 
 const CONTENT_EXTENSIONS = ['.md', '.mdx', '.markdown'];
 
-const toPosix = (value: string) => value.split(sep).join('/');
+/** @param {string} value */
+const toPosix = (value) => value.split(sep).join('/');
 
-const trimSlashes = (value: string) => value.replace(/^\/+|\/+$/g, '');
+/** @param {string} value */
+const trimSlashes = (value) => value.replace(/^\/+|\/+$/g, '');
 
-const xmlEscape = (value: string) =>
+/** @param {string} value */
+const xmlEscape = (value) =>
   value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -119,7 +123,8 @@ const xmlEscape = (value: string) =>
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
 
-const unquote = (value: string) => {
+/** @param {string} value */
+const unquote = (value) => {
   const trimmed = value.trim();
   if (trimmed.length < 2) return trimmed;
   const first = trimmed[0];
@@ -138,34 +143,37 @@ const unquote = (value: string) => {
  * `hero`, `sidebar`, `head` -- is skipped rather than represented, because an
  * indented line is never a key this needs.
  */
-function readFrontmatter(source: string): {
-  data: Record<string, string | boolean>;
-  body: string;
-} {
+/**
+ * @param {string} source
+ * @returns {{ data: Record<string, string | boolean>; body: string }}
+ */
+function readFrontmatter(source) {
   const match = FRONTMATTER.exec(source);
   if (!match) return { data: {}, body: source };
 
-  const lines = match[1]!.split(/\r?\n/);
-  const data: Record<string, string | boolean> = {};
+  const lines = match[1].split(/\r?\n/);
+  /** @type {Record<string, string | boolean>} */
+  const data = {};
 
   for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index]!;
+    const line = lines[index];
     const entry = /^([A-Za-z_][\w-]*):[ \t]*(.*)$/.exec(line);
     if (!entry) continue;
 
-    const key = entry[1]!;
-    const raw = entry[2]!.trim();
+    const key = entry[1];
+    const raw = entry[2].trim();
 
     // A block scalar carries its value on the indented lines that follow it.
     if (raw === '|' || raw === '>' || raw === '|-' || raw === '>-') {
       const folded = raw.startsWith('>');
-      const collected: string[] = [];
+      /** @type {string[]} */
+      const collected = [];
       while (
         index + 1 < lines.length &&
-        /^(?:[ \t]+\S|[ \t]*$)/.test(lines[index + 1]!)
+        /^(?:[ \t]+\S|[ \t]*$)/.test(lines[index + 1])
       ) {
         index += 1;
-        collected.push(lines[index]!.trim());
+        collected.push(lines[index].trim());
       }
       data[key] = folded
         ? collected.join(' ').replace(/\s+/g, ' ').trim()
@@ -190,14 +198,23 @@ function readFrontmatter(source: string): {
 
 const FENCE = /^([ \t]{0,3})(`{3,}|~{3,})(.*)$/;
 
-/** Splits a document into fenced-code and prose runs, in source order. */
-export function splitFences(body: string): { code: boolean; text: string }[] {
+/**
+ * Splits a document into fenced-code and prose runs, in source order.
+ *
+ * @param {string} body
+ * @returns {{ code: boolean; text: string }[]}
+ */
+export function splitFences(body) {
   const lines = body.split('\n');
-  const segments: { code: boolean; text: string }[] = [];
-  let buffer: string[] = [];
-  let fence: string | null = null;
+  /** @type {{ code: boolean; text: string }[]} */
+  const segments = [];
+  /** @type {string[]} */
+  let buffer = [];
+  /** @type {string | null} */
+  let fence = null;
 
-  const flush = (code: boolean) => {
+  /** @param {boolean} code */
+  const flush = (code) => {
     if (buffer.length > 0) segments.push({ code, text: buffer.join('\n') });
     buffer = [];
   };
@@ -207,7 +224,7 @@ export function splitFences(body: string): { code: boolean; text: string }[] {
     if (fence === null) {
       if (match) {
         flush(false);
-        fence = match[2]!;
+        fence = match[2];
       }
       buffer.push(line);
       continue;
@@ -215,9 +232,9 @@ export function splitFences(body: string): { code: boolean; text: string }[] {
     buffer.push(line);
     if (
       match &&
-      match[2]!.startsWith(fence[0]!) &&
-      match[2]!.length >= fence.length &&
-      match[3]!.trim() === ''
+      match[2].startsWith(fence[0]) &&
+      match[2].length >= fence.length &&
+      match[3].trim() === ''
     ) {
       flush(true);
       fence = null;
@@ -234,18 +251,21 @@ const INLINE_CODE = /(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g;
  * than syntax, so every transform below runs with those spans held out and put
  * back afterwards.
  */
-export function withoutInlineCode(
-  text: string,
-  transform: (masked: string) => string,
-): string {
-  const spans: string[] = [];
+/**
+ * @param {string} text
+ * @param {(masked: string) => string} transform
+ * @returns {string}
+ */
+export function withoutInlineCode(text, transform) {
+  /** @type {string[]} */
+  const spans = [];
   const masked = text.replace(INLINE_CODE, (match) => {
     spans.push(match);
     return `\u0000${spans.length - 1}\u0000`;
   });
   return transform(masked).replace(
     /\u0000(\d+)\u0000/g,
-    (_, index: string) => spans[Number(index)]!,
+    (_, index) => spans[Number(index)],
   );
 }
 
@@ -258,17 +278,19 @@ const MDX_COMMENT = /\{\s*\/\*[\s\S]*?\*\/\s*\}/g;
  * page does not. It runs before everything else because a comment holds
  * whatever the author commented out -- tags, imports, a whole section -- and
  * none of that should reach a later pass as content.
+ *
+ * @param {string} text
+ * @returns {string}
  */
-export function stripComments(text: string): string {
+export function stripComments(text) {
   return withoutInlineCode(text, (masked) => masked.replace(MDX_COMMENT, ''));
 }
 
-interface EsmScan {
-  /** Open brackets of every kind, carried into the next line. */
-  depth: number;
-  /** Whether the line ended inside a template literal. */
-  template: boolean;
-}
+/**
+ * @typedef {object} EsmScan
+ * @property {number} depth Open brackets of every kind, carried into the next line.
+ * @property {boolean} template Whether the line ended inside a template literal.
+ */
 
 /*
  * Bracket depth across one line of JavaScript.
@@ -278,11 +300,16 @@ interface EsmScan {
  * reading them would need a real parser, and skipping them keeps an unbalanced
  * brace inside a template from swallowing the rest of the file.
  */
-function scanEsm(line: string, state: EsmScan): EsmScan {
+/**
+ * @param {string} line
+ * @param {EsmScan} state
+ * @returns {EsmScan}
+ */
+function scanEsm(line, state) {
   let { depth, template } = state;
 
   for (let index = 0; index < line.length; index += 1) {
-    const char = line[index]!;
+    const char = line[index];
     if (char === '\\') {
       index += 1;
       continue;
@@ -356,21 +383,28 @@ const EXPORT_SHAPES = [
  * line from prose. Inline code is held out first: a prop carrying a code
  * sample holds whole statements of someone else's JavaScript, and none of it
  * is this file's ESM.
+ *
+ * @param {string} text
+ * @returns {string}
  */
-export function stripEsm(text: string): string {
+export function stripEsm(text) {
   return withoutInlineCode(text, (masked) => {
-    const kept: string[] = [];
+    /** @type {string[]} */
+    const kept = [];
     /* The lines of a statement that has not finished. Nothing is dropped
        until the whole of it is in hand and reads as a statement; a run that
        ends with one still open never held a statement, and its lines go back
        rather than being dropped on a guess that would take the rest of the
        page with them. */
-    let pending: string[] = [];
+    /** @type {string[]} */
+    let pending = [];
     /* What the open statement is waiting for: a module specifier, or the
        bracket that closes a body. */
-    let open: { waits: 'specifier' | 'brackets'; scan: EsmScan } | null = null;
+    /** @type {{ waits: 'specifier' | 'brackets'; scan: EsmScan } | null} */
+    let open = null;
 
-    const settle = (dropped: boolean) => {
+    /** @param {boolean} dropped */
+    const settle = (dropped) => {
       if (!dropped) kept.push(...pending);
       open = null;
       pending = [];
@@ -434,11 +468,15 @@ export function stripEsm(text: string): string {
  * Quoted and template spans are consumed rather than counted, the way a line
  * of ESM is: the brace in `{items.join('} ')}` is a character in a string and
  * neither closes the expression nor opens one.
+ *
+ * @param {string} text
+ * @param {number} start
+ * @returns {number}
  */
-function closingBrace(text: string, start: number): number {
+function closingBrace(text, start) {
   let depth = 0;
   for (let index = start; index < text.length; index += 1) {
-    const char = text[index]!;
+    const char = text[index];
     if (char === '\\') {
       index += 1;
       continue;
@@ -469,14 +507,17 @@ function closingBrace(text: string, start: number): number {
  * value is a documented loss. Runs after the tags are reduced, so the braces
  * left by then are the page's own and not a component's props. An unbalanced
  * brace is left alone, as is a brace inside inline code or escaped as `\{`.
+ *
+ * @param {string} text
+ * @returns {string}
  */
-export function stripExpressions(text: string): string {
+export function stripExpressions(text) {
   return withoutInlineCode(text, (masked) => {
     let out = '';
     let index = 0;
 
     while (index < masked.length) {
-      const char = masked[index]!;
+      const char = masked[index];
       if (char === '\\') {
         out += masked.slice(index, index + 2);
         index += 2;
@@ -506,7 +547,11 @@ export function stripExpressions(text: string): string {
  * carrying a code sample holds the brackets of its own markup and a naive scan
  * stops at the first of them, leaving the component's children on the page.
  */
-const braces = (depth: number): string =>
+/**
+ * @param {number} depth
+ * @returns {string}
+ */
+const braces = (depth) =>
   depth === 0
     ? String.raw`\{[^{}]*\}`
     : String.raw`\{(?:[^{}]|${braces(depth - 1)})*\}`;
@@ -542,12 +587,11 @@ const VOID_TAGS = new Set([
   'wbr',
 ]);
 
-interface Attribute {
-  /** The value when it is a string literal, `null` when it is an expression. */
-  text: string | null;
-  /** The value as authored, braces included. */
-  raw: string;
-}
+/**
+ * @typedef {object} Attribute
+ * @property {string | null} text The value when it is a string literal, `null` when it is an expression.
+ * @property {string} raw The value as authored, braces included.
+ */
 
 /*
  * A prop is a string literal or an expression. `title="x"` and `title={"x"}`
@@ -555,7 +599,11 @@ interface Attribute {
  * whose value this pass cannot know, and is carried as raw source for the few
  * renderers that read the source rather than the value.
  */
-function attributeOf(raw: string): Attribute {
+/**
+ * @param {string} raw
+ * @returns {Attribute}
+ */
+function attributeOf(raw) {
   const value = raw.trim();
   if (value.startsWith('"') || value.startsWith("'")) {
     return { text: value.slice(1, -1), raw: value };
@@ -567,31 +615,38 @@ function attributeOf(raw: string): Attribute {
   return { text: quoted ? inner.slice(1, -1) : null, raw: value };
 }
 
-function attributesOf(tag: string): Record<string, Attribute> {
+/**
+ * @param {string} tag
+ * @returns {Record<string, Attribute>}
+ */
+function attributesOf(tag) {
   const inner = tag.replace(TAG_NAME, '').replace(/\/?>$/, '');
-  const attributes: Record<string, Attribute> = {};
+  /** @type {Record<string, Attribute>} */
+  const attributes = {};
 
   for (const [, name, raw] of inner.matchAll(ATTRIBUTE_PAIR)) {
-    attributes[name!] =
+    attributes[name] =
       raw === undefined ? { text: null, raw: '' } : attributeOf(raw);
   }
 
   return attributes;
 }
 
-interface ElementNode {
-  type: 'element';
-  name: string;
-  attributes: Record<string, Attribute>;
-  children: TagNode[];
-}
+/**
+ * @typedef {object} ElementNode
+ * @property {'element'} type
+ * @property {string} name
+ * @property {Record<string, Attribute>} attributes
+ * @property {TagNode[]} children
+ */
 
-interface TextNode {
-  type: 'text';
-  value: string;
-}
+/**
+ * @typedef {object} TextNode
+ * @property {'text'} type
+ * @property {string} value
+ */
 
-type TagNode = ElementNode | TextNode;
+/** @typedef {ElementNode | TextNode} TagNode */
 
 /*
  * The tags and the text between them as a tree.
@@ -601,19 +656,26 @@ type TagNode = ElementNode | TextNode;
  * closing tag in another run. An unclosed element therefore takes the rest of
  * the run as its children, and a closing tag that matches nothing is dropped.
  */
-function parseTags(text: string): TagNode[] {
-  const root: ElementNode = {
+/**
+ * @param {string} text
+ * @returns {TagNode[]}
+ */
+function parseTags(text) {
+  /** @type {ElementNode} */
+  const root = {
     type: 'element',
     name: '',
     attributes: {},
     children: [],
   };
-  const stack: ElementNode[] = [root];
+  /** @type {ElementNode[]} */
+  const stack = [root];
   let index = 0;
 
   for (const match of text.matchAll(TAG)) {
     const tag = match[0];
-    const open = stack.at(-1)!;
+    /* The root is never popped, so the stack is never empty. */
+    const open = /** @type {ElementNode} */ (stack.at(-1));
     if (match.index > index) {
       open.children.push({
         type: 'text',
@@ -629,7 +691,8 @@ function parseTags(text: string): TagNode[] {
       continue;
     }
 
-    const element: ElementNode = {
+    /** @type {ElementNode} */
+    const element = {
       type: 'element',
       name,
       attributes: attributesOf(tag),
@@ -642,7 +705,10 @@ function parseTags(text: string): TagNode[] {
   }
 
   if (index < text.length) {
-    stack.at(-1)!.children.push({ type: 'text', value: text.slice(index) });
+    /** @type {ElementNode} */ (stack.at(-1)).children.push({
+      type: 'text',
+      value: text.slice(index),
+    });
   }
 
   return root.children;
@@ -653,7 +719,11 @@ const ENTRY_TEXT = /\btext\s*:\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/;
 const ENTRY_KIND = /\bkind\s*:\s*(?:'([^']*)'|"([^"]*)")/;
 const ENTRY_PROMPT = /\bprompt\s*:\s*(?:'([^']*)'|"([^"]*)")/;
 
-const unquoteJs = (value: string): string =>
+/**
+ * @param {string} value
+ * @returns {string}
+ */
+const unquoteJs = (value) =>
   value
     .slice(1, -1)
     .replace(/\\n/g, '\n')
@@ -666,18 +736,23 @@ const unquoteJs = (value: string): string =>
  * transcript imported from a module is not in this file, so there is nothing
  * to render and the component reduces to its children like any other.
  */
-function transcriptOf(raw: string | undefined): string | null {
+/**
+ * @param {string | undefined} raw
+ * @returns {string | null}
+ */
+function transcriptOf(raw) {
   if (raw === undefined) return null;
   const entries = [...raw.matchAll(TRANSCRIPT_ENTRY)];
   if (entries.length === 0) return null;
 
-  const lines: string[] = [];
+  /** @type {string[]} */
+  const lines = [];
   for (const [, body] of entries) {
-    const quoted = ENTRY_TEXT.exec(body!)?.[1];
+    const quoted = ENTRY_TEXT.exec(body)?.[1];
     if (quoted === undefined) return null;
-    const kindMatch = ENTRY_KIND.exec(body!);
+    const kindMatch = ENTRY_KIND.exec(body);
     const kind = kindMatch?.[1] ?? kindMatch?.[2];
-    const promptMatch = ENTRY_PROMPT.exec(body!);
+    const promptMatch = ENTRY_PROMPT.exec(body);
     const prompt = promptMatch?.[1] ?? promptMatch?.[2] ?? '$';
     const value = unquoteJs(quoted);
     lines.push(
@@ -692,11 +767,13 @@ function transcriptOf(raw: string | undefined): string | null {
  * Rendition sidecars
  * ------------------------------------------------------------------ */
 
-/** One part's own Markdown, as it stated it in the built HTML. */
-export interface RenditionSidecar {
-  kind: RenditionKind;
-  markdown: string;
-}
+/**
+ * One part's own Markdown, as it stated it in the built HTML.
+ *
+ * @typedef {object} RenditionSidecar
+ * @property {RenditionKind} kind
+ * @property {string} markdown
+ */
 
 const SIDECAR = new RegExp(
   String.raw`<script\b[^>]*\b${RENDITION_ATTRIBUTE}="([^"]*)"[^>]*>([\s\S]*?)</script>`,
@@ -718,12 +795,16 @@ const CONTENT_ELEMENT =
  * so turn the splice off for that kind. The region therefore ends where the
  * content element does, and `</main>` stands in if the depth walk runs past it.
  */
-function contentRegion(html: string): string {
+/**
+ * @param {string} html
+ * @returns {string}
+ */
+function contentRegion(html) {
   const open = CONTENT_ELEMENT.exec(html);
   if (!open) return html;
 
   const start = open.index + open[0].length;
-  const nested = new RegExp(`<(/?)${open[1]!}\\b`, 'gi');
+  const nested = new RegExp(`<(/?)${open[1]}\\b`, 'gi');
   nested.lastIndex = start;
 
   let depth = 1;
@@ -742,13 +823,18 @@ function contentRegion(html: string): string {
   return html.slice(start, main === -1 ? end : Math.min(end, main));
 }
 
-/** The sidecars a built page carries, in document order. */
-export function collectSidecars(html: string): RenditionSidecar[] {
+/**
+ * The sidecars a built page carries, in document order.
+ *
+ * @param {string} html
+ * @returns {RenditionSidecar[]}
+ */
+export function collectSidecars(html) {
   return [...contentRegion(html).matchAll(SIDECAR)].map(([, kind, body]) => ({
-    kind: kind as RenditionKind,
+    kind: /** @type {RenditionKind} */ (kind),
     /* A control character reaches a prop from whatever produced the data
        behind it, and NUL is what the reduction masks inline code with. */
-    markdown: stripBlockControl(unescapeRendition(body!)).trim(),
+    markdown: stripBlockControl(unescapeRendition(body)).trim(),
   }));
 }
 
@@ -762,22 +848,23 @@ export function collectSidecars(html: string): RenditionSidecar[] {
  * those in order would file the first card's line under the wrong heading.
  * Where they disagree the source-derived form stands, which loses nothing that
  * was not already lost. See AmbiqAI/helia-ui#167.
+ *
+ * @typedef {object} SidecarCursor
+ * @property {(kind: RenditionKind) => string | null} take The next sidecar of this kind, or `null` to keep the source form.
+ * @property {Map<RenditionKind, number>} counts How many occurrences of each kind the source pass has reached.
+ * @property {ReadonlySet<string>} foreign Tag names the page imported from somewhere other than this package.
  */
-export interface SidecarCursor {
-  /** The next sidecar of this kind, or `null` to keep the source form. */
-  take(kind: RenditionKind): string | null;
-  /** How many occurrences of each kind the source pass has reached. */
-  counts: Map<RenditionKind, number>;
-  /** Tag names the page imported from somewhere other than this package. */
-  foreign: ReadonlySet<string>;
-}
 
-export function createSidecarCursor(
-  sidecars: readonly RenditionSidecar[],
-  foreign: ReadonlySet<string> = new Set(),
-): SidecarCursor {
-  const queues = new Map<RenditionKind, string[]>();
-  const counts = new Map<RenditionKind, number>();
+/**
+ * @param {readonly RenditionSidecar[]} sidecars
+ * @param {ReadonlySet<string>} [foreign]
+ * @returns {SidecarCursor}
+ */
+export function createSidecarCursor(sidecars, foreign = new Set()) {
+  /** @type {Map<RenditionKind, string[]>} */
+  const queues = new Map();
+  /** @type {Map<RenditionKind, number>} */
+  const counts = new Map();
   for (const sidecar of sidecars) {
     const queue = queues.get(sidecar.kind);
     if (queue) queue.push(sidecar.markdown);
@@ -807,12 +894,16 @@ const IMPORT_BINDINGS =
  * Starlight's card would have its own components counted as occurrences of a
  * part that states nothing, and the count guard would turn the splice off for
  * the whole page. Read off the body before anything is stripped from it.
+ *
+ * @param {string} body
+ * @returns {Set<string>}
  */
-export function foreignBindings(body: string): Set<string> {
-  const names = new Set<string>();
+export function foreignBindings(body) {
+  /** @type {Set<string>} */
+  const names = new Set();
   for (const [, clause, specifier] of body.matchAll(IMPORT_BINDINGS)) {
-    if (PACKAGE_SPECIFIER.test(specifier!)) continue;
-    for (const binding of clause!.replace(/[{}]/g, ' ').split(',')) {
+    if (PACKAGE_SPECIFIER.test(specifier)) continue;
+    for (const binding of clause.replace(/[{}]/g, ' ').split(',')) {
       const name = binding
         .trim()
         .split(/\s+as\s+|\s+/)
@@ -823,15 +914,20 @@ export function foreignBindings(body: string): Set<string> {
   return names;
 }
 
-/** What an element reduced to, and how the text around it must be joined. */
-interface Reduction {
-  /** `item` is one line of a list; `block` stands alone; `inline` is prose. */
-  kind: 'inline' | 'item' | 'block';
-  text: string;
-}
+/**
+ * What an element reduced to, and how the text around it must be joined.
+ *
+ * @typedef {object} Reduction
+ * @property {'inline' | 'item' | 'block'} kind `item` is one line of a list; `block` stands alone; `inline` is prose.
+ * @property {string} text
+ */
 
-const literal = (node: ElementNode, name: string): string | undefined =>
-  node.attributes[name]?.text ?? undefined;
+/**
+ * @param {ElementNode} node
+ * @param {string} name
+ * @returns {string | undefined}
+ */
+const literal = (node, name) => node.attributes[name]?.text ?? undefined;
 
 /*
  * A card's title is a heading in the package's own markup -- `LinkCard`
@@ -845,10 +941,12 @@ const CARD_HEADING = '###';
  * for each one. A component is asked for a sidecar only where it renders one,
  * so the source sequence and the page's stay in step.
  */
-function sidecarKind(
-  node: ElementNode,
-  cursor: SidecarCursor | null,
-): RenditionKind | null {
+/**
+ * @param {ElementNode} node
+ * @param {SidecarCursor | null} cursor
+ * @returns {RenditionKind | null}
+ */
+function sidecarKind(node, cursor) {
   if (cursor !== null && cursor.foreign.has(node.name)) return null;
   /* `rendition={false}` is a part telling the page that something around it
      states the whole card, so the header renders no block of its own. */
@@ -879,10 +977,12 @@ const LABELED_BY_CHILDREN = new Set([
   'LinkCard',
 ]);
 
-function reduceElement(
-  node: ElementNode,
-  cursor: SidecarCursor | null,
-): Reduction {
+/**
+ * @param {ElementNode} node
+ * @param {SidecarCursor | null} cursor
+ * @returns {Reduction}
+ */
+function reduceElement(node, cursor) {
   const children = reduceNodes(node.children, true, cursor);
   const kind = sidecarKind(node, cursor);
   const stated = kind === null ? null : (cursor?.take(kind) ?? null);
@@ -986,7 +1086,7 @@ function reduceElement(
   if (node.name === 'BlockDiagram') {
     const caption = literal(node, 'caption');
     const lead = [title, caption]
-      .filter((value): value is string => value !== undefined)
+      .filter(/** @returns {value is string} */ (value) => value !== undefined)
       .map((value) => stripControl(value))
       .join(': ');
     let body = children.text.trim();
@@ -1015,13 +1115,16 @@ function reduceElement(
  * plain markdown, so a card's title would reach a reader as code. A line
  * inside an element is therefore flattened to the margin.
  */
-function reduceNodes(
-  nodes: readonly TagNode[],
-  inside: boolean,
-  cursor: SidecarCursor | null,
-): Reduction {
+/**
+ * @param {readonly TagNode[]} nodes
+ * @param {boolean} inside
+ * @param {SidecarCursor | null} cursor
+ * @returns {Reduction}
+ */
+function reduceNodes(nodes, inside, cursor) {
   let out = '';
-  let last: 'none' | 'inline' | 'item' | 'block' = 'none';
+  /** @type {'none' | 'inline' | 'item' | 'block'} */
+  let last = 'none';
   let standalone = false;
 
   for (const node of nodes) {
@@ -1084,11 +1187,12 @@ function reduceNodes(
  * that states its own rendition is handed back through `cursor`, which is what
  * recovers a transcript or a card built from a record. See AmbiqAI/helia-ui#143
  * and AmbiqAI/helia-ui#167.
+ *
+ * @param {string} text
+ * @param {SidecarCursor | null} [cursor]
+ * @returns {string}
  */
-export function reduceTags(
-  text: string,
-  cursor: SidecarCursor | null = null,
-): string {
+export function reduceTags(text, cursor = null) {
   return withoutInlineCode(text, (masked) => {
     /* An attribute list wraps, and the tag with it. A wrapped tag folds back
        onto one line so that a value broken across lines -- a title written
@@ -1107,8 +1211,13 @@ export function reduceTags(
  * against the origin -- which already carries the base path, because the site
  * is served under one -- and a bare fragment against the page. Anything with a
  * scheme is left exactly as authored.
+ *
+ * @param {string} target
+ * @param {string} pageUrl
+ * @param {string} origin
+ * @returns {string}
  */
-function absolutize(target: string, pageUrl: string, origin: string): string {
+function absolutize(target, pageUrl, origin) {
   const value = target.trim();
   if (value === '') return target;
   if (/^[a-zA-Z][\w+.-]*:/.test(value)) return target;
@@ -1123,14 +1232,21 @@ function absolutize(target: string, pageUrl: string, origin: string): string {
 const INLINE_LINK = /(!?\[[^\]]*\]\()(<[^<>]*>|[^()\s]+)((?:\s+"[^"]*")?\))/g;
 const REFERENCE_LINK = /^([ \t]{0,3}\[[^\]]+\]:[ \t]*)(\S+)(.*)$/gm;
 
-function resolveLinks(text: string, pageUrl: string, origin: string): string {
-  const spans: string[] = [];
+/**
+ * @param {string} text
+ * @param {string} pageUrl
+ * @param {string} origin
+ * @returns {string}
+ */
+function resolveLinks(text, pageUrl, origin) {
+  /** @type {string[]} */
+  const spans = [];
   const masked = text.replace(INLINE_CODE, (match) => {
     spans.push(match);
     return `\u0000${spans.length - 1}\u0000`;
   });
   const linked = masked
-    .replace(INLINE_LINK, (_, open: string, target: string, close: string) => {
+    .replace(INLINE_LINK, (_, open, target, close) => {
       const pointy = target.startsWith('<') && target.endsWith('>');
       const value = pointy ? target.slice(1, -1) : target;
       const resolved = absolutize(value, pageUrl, origin);
@@ -1138,23 +1254,23 @@ function resolveLinks(text: string, pageUrl: string, origin: string): string {
     })
     .replace(
       REFERENCE_LINK,
-      (_, open: string, target: string, rest: string) =>
+      (_, open, target, rest) =>
         `${open}${absolutize(target, pageUrl, origin)}${rest}`,
     );
   return linked.replace(
     /\u0000(\d+)\u0000/g,
-    (_, index: string) => spans[Number(index)]!,
+    (_, index) => spans[Number(index)],
   );
 }
 
-/** What a kind turning itself off on one route is worth saying. */
-export interface SidecarSkip {
-  kind: RenditionKind;
-  /** Occurrences the source has. */
-  source: number;
-  /** Sidecars the built page carries. */
-  page: number;
-}
+/**
+ * What a kind turning itself off on one route is worth saying.
+ *
+ * @typedef {object} SidecarSkip
+ * @property {RenditionKind} kind
+ * @property {number} source Occurrences the source has.
+ * @property {number} page Sidecars the built page carries.
+ */
 
 /**
  * The cursor for the splicing pass, once the two sequences are known to agree.
@@ -1165,16 +1281,19 @@ export interface SidecarSkip {
  * drops out is reported rather than dropped quietly: a consumer whose page
  * lost its transcripts should hear it from the build and not from the
  * artifact.
+ *
+ * @param {(cursor: SidecarCursor | null) => string} compose
+ * @param {readonly RenditionSidecar[]} sidecars
+ * @param {ReadonlySet<string>} foreign
+ * @param {(skip: SidecarSkip) => void} [onSkipped]
+ * @returns {SidecarCursor | null}
  */
-function spliceable(
-  compose: (cursor: SidecarCursor | null) => string,
-  sidecars: readonly RenditionSidecar[],
-  foreign: ReadonlySet<string>,
-  onSkipped?: (skip: SidecarSkip) => void,
-): SidecarCursor | null {
+function spliceable(compose, sidecars, foreign, onSkipped) {
   if (sidecars.length === 0) return null;
 
-  const totals = new Map<RenditionKind, number>();
+  /** @type {Map<RenditionKind, number>} */
+
+  const totals = new Map();
   for (const sidecar of sidecars) {
     totals.set(sidecar.kind, (totals.get(sidecar.kind) ?? 0) + 1);
   }
@@ -1182,7 +1301,9 @@ function spliceable(
   const counted = createSidecarCursor([], foreign);
   compose(counted);
 
-  const agreed = new Set<RenditionKind>();
+  /** @type {Set<RenditionKind>} */
+
+  const agreed = new Set();
   for (const [kind, page] of totals) {
     const source = counted.counts.get(kind) ?? 0;
     if (source === page) agreed.add(kind);
@@ -1203,22 +1324,21 @@ function spliceable(
  * are ordinary text, and dropping them would delete the page's own prose. It
  * defaults to `false`, the answer that changes nothing for a caller that does
  * not know; the plugin passes the page's own extension.
+ *
+ * @param {string} body
+ * @param {object} options
+ * @param {string} options.pageUrl
+ * @param {string} options.origin
+ * @param {string} options.title
+ * @param {boolean} [options.mdx]
+ * @param {readonly RenditionSidecar[]} [options.sidecars] What the built page's parts stated, in document order.
+ * @param {(skip: SidecarSkip) => void} [options.onSidecarSkipped] Told which kind turned itself off, and what the two counts were.
+ * @returns {string}
  */
-export function renderMarkdown(
-  body: string,
-  options: {
-    pageUrl: string;
-    origin: string;
-    title: string;
-    mdx?: boolean;
-    /** What the built page's parts stated, in document order. */
-    sidecars?: readonly RenditionSidecar[];
-    /** Told which kind turned itself off, and what the two counts were. */
-    onSidecarSkipped?: (skip: SidecarSkip) => void;
-  },
-): string {
+export function renderMarkdown(body, options) {
   const mdx = options.mdx ?? false;
-  const compose = (cursor: SidecarCursor | null) =>
+  /** @param {SidecarCursor | null} cursor */
+  const compose = (cursor) =>
     splitFences(body)
       .map(({ code, text }) => {
         /* A fenced block is quoted, not authored: a page documenting MDX shows
@@ -1241,7 +1361,9 @@ export function renderMarkdown(
     spliceable(
       compose,
       sidecars,
-      sidecars.length === 0 ? new Set<string>() : foreignBindings(body),
+      sidecars.length === 0
+        ? /** @type {Set<string>} */ (new Set())
+        : foreignBindings(body),
       options.onSidecarSkipped,
     ),
   );
@@ -1257,14 +1379,21 @@ export function renderMarkdown(
   return `${withHeading}\n`;
 }
 
-/** ATX headings outside fenced code, in document order. */
-function headingsOf(body: string): string[] {
+/**
+ * ATX headings outside fenced code, in document order.
+ *
+ * @param {string} body
+ * @returns {string[]}
+ */
+function headingsOf(body) {
   return splitFences(body)
     .filter(({ code }) => !code)
     .flatMap(({ text }) => text.split('\n'))
     .map((line) => /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line))
-    .filter((match): match is RegExpExecArray => match !== null)
-    .map((match) => reduceTags(match[2]!).trim())
+    .filter(
+      /** @returns {match is RegExpExecArray} */ (match) => match !== null,
+    )
+    .map((match) => reduceTags(match[2]).trim())
     .filter((heading) => heading !== '');
 }
 
@@ -1291,14 +1420,17 @@ const OG_BRAND = '#0047ba';
 /** Roboto's average advance, close enough to break a headline in the right place. */
 const OG_ADVANCE = 0.54;
 
-function wrapHeadline(
-  text: string,
-  fontSize: number,
-  maxWidth: number,
-  maxLines: number,
-): string[] {
+/**
+ * @param {string} text
+ * @param {number} fontSize
+ * @param {number} maxWidth
+ * @param {number} maxLines
+ * @returns {string[]}
+ */
+function wrapHeadline(text, fontSize, maxWidth, maxLines) {
   const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
+  /** @type {string[]} */
+  const lines = [];
   let line = '';
 
   for (const word of words) {
@@ -1313,18 +1445,26 @@ function wrapHeadline(
   }
   if (lines.length < maxLines && line !== '') lines.push(line);
   if (lines.length === maxLines && words.join(' ') !== lines.join(' ')) {
-    const last = lines[maxLines - 1]!;
+    const last = lines[maxLines - 1];
     lines[maxLines - 1] = `${last.replace(/[\s.,;:]+$/, '')}…`;
   }
   return lines;
 }
 
-/** The Ambiq mark, re-wrapped as a nested `<svg>` so its own viewBox survives. */
-function markup(logo: string, x: number, y: number, width: number): string {
+/**
+ * The Ambiq mark, re-wrapped as a nested `<svg>` so its own viewBox survives.
+ *
+ * @param {string} logo
+ * @param {number} x
+ * @param {number} y
+ * @param {number} width
+ * @returns {string}
+ */
+function markup(logo, x, y, width) {
   const viewBox = /viewBox="([^"]+)"/.exec(logo)?.[1] ?? '0 328 1280 366';
-  const [, , boxWidth, boxHeight] = viewBox
-    .split(/\s+/)
-    .map(Number) as number[];
+  const [, , boxWidth, boxHeight] = /** @type {number[]} */ (
+    viewBox.split(/\s+/).map(Number)
+  );
   const height = width * ((boxHeight ?? 366) / (boxWidth ?? 1280));
   const inner = logo
     .replace(/^[\s\S]*?<svg[^>]*>/, '')
@@ -1332,11 +1472,11 @@ function markup(logo: string, x: number, y: number, width: number): string {
   return `<svg x="${x}" y="${y}" width="${width}" height="${height.toFixed(2)}" viewBox="${viewBox}">${inner}</svg>`;
 }
 
-export function renderOgImage(options: {
-  title: string;
-  siteTitle: string;
-  logo: string;
-}): string {
+/**
+ * @param {{ title: string; siteTitle: string; logo: string }} options
+ * @returns {string}
+ */
+export function renderOgImage(options) {
   const fontSize = options.title.length > 42 ? 62 : 76;
   const lines = wrapHeadline(options.title, fontSize, OG_WIDTH - 200, 3);
   const font =
@@ -1367,7 +1507,11 @@ export function renderOgImage(options: {
  * Site-wide artifacts
  * ------------------------------------------------------------------ */
 
-function collectSources(directory: string): string[] {
+/**
+ * @param {string} directory
+ * @returns {string[]}
+ */
+function collectSources(directory) {
   if (!existsSync(directory)) return [];
   return readdirSync(directory, { withFileTypes: true })
     .flatMap((entry) => {
@@ -1382,7 +1526,11 @@ function collectSources(directory: string): string[] {
     .sort();
 }
 
-function slugFor(relativePath: string): string {
+/**
+ * @param {string} relativePath
+ * @returns {string}
+ */
+function slugFor(relativePath) {
   let slug = toPosix(relativePath).replace(/\.(?:md|mdx|markdown)$/, '');
   if (slug === 'index') return '';
   if (slug.endsWith('/index')) slug = slug.slice(0, -'/index'.length);
@@ -1395,14 +1543,18 @@ function slugFor(relativePath: string): string {
  * Per-file `git log` calls would be one process per page; a single walk of the
  * content directory's history costs one. A path outside a work tree, or a
  * checkout with no history, yields nulls rather than a build failure.
+ *
+ * @param {string} root
+ * @param {string} directory
+ * @returns {Map<string, string>}
  */
-function lastModifiedDates(
-  root: string,
-  directory: string,
-): Map<string, string> {
-  const dates = new Map<string, string>();
-  let output: string;
-  let top: string;
+function lastModifiedDates(root, directory) {
+  /** @type {Map<string, string>} */
+  const dates = new Map();
+  /** @type {string} */
+  let output;
+  /** @type {string} */
+  let top;
   try {
     top = execFileSync('git', ['-C', root, 'rev-parse', '--show-toplevel'], {
       encoding: 'utf8',
@@ -1421,7 +1573,8 @@ function lastModifiedDates(
     return dates;
   }
 
-  let current: string | null = null;
+  /** @type {string | null} */
+  let current = null;
   for (const line of output.split('\n')) {
     if (line.startsWith('\u0000')) {
       current = line.slice(1).trim();
@@ -1435,24 +1588,33 @@ function lastModifiedDates(
   return dates;
 }
 
-/** The configured sidebar, flattened into the section path of each page. */
-export interface SidebarTrails {
-  /** Trail by slug, for a page the sidebar names outright. */
-  named: Map<string, string[]>;
-  /** Trail by content directory, for pages Starlight expands off disk. */
-  autogenerated: { directory: string; trail: string[] }[];
-}
+/**
+ * The configured sidebar, flattened into the section path of each page.
+ *
+ * @typedef {object} SidebarTrails
+ * @property {Map<string, string[]>} named Trail by slug, for a page the sidebar names outright.
+ * @property {{ directory: string; trail: string[] }[]} autogenerated Trail by content directory, for pages Starlight expands off disk.
+ */
 
-/** Flattens the configured sidebar into the section path of each page. */
-export function sidebarTrails(
-  items: readonly SidebarItem[],
-  base: string,
-): SidebarTrails {
-  const named = new Map<string, string[]>();
-  const autogenerated: { directory: string; trail: string[] }[] = [];
+/**
+ * Flattens the configured sidebar into the section path of each page.
+ *
+ * @param {readonly SidebarItem[]} items
+ * @param {string} base
+ * @returns {SidebarTrails}
+ */
+export function sidebarTrails(items, base) {
+  /** @type {Map<string, string[]>} */
+  const named = new Map();
+  /** @type {{ directory: string; trail: string[] }[]} */
+  const autogenerated = [];
   const basePrefix = `/${trimSlashes(base)}`;
 
-  const walk = (entries: readonly SidebarItem[], trail: string[]) => {
+  /**
+   * @param {readonly SidebarItem[]} entries
+   * @param {string[]} trail
+   */
+  const walk = (entries, trail) => {
     for (const entry of entries) {
       /* An autogenerated entry carries no label of its own: since Starlight
        * 0.39 it is nested inside the group whose label it takes, and
@@ -1494,11 +1656,12 @@ export function sidebarTrails(
  * autogenerated subgroup after its directory. Without this a site that
  * declares a group as `{ autogenerate: { directory } }` has every page in it
  * land under the catch-all heading, whatever the sidebar calls the group.
+ *
+ * @param {{ slug: string; contentPath: string }} page
+ * @param {SidebarTrails} trails
+ * @returns {string[] | null}
  */
-export function trailFor(
-  page: { slug: string; contentPath: string },
-  trails: SidebarTrails,
-): string[] | null {
+export function trailFor(page, trails) {
   const own = trails.named.get(page.slug);
   if (own) return own;
 
@@ -1508,7 +1671,8 @@ export function trailFor(
     ? path.slice(0, path.lastIndexOf('/'))
     : '';
 
-  let best: { directory: string; trail: string[] } | undefined;
+  /** @type {{ directory: string; trail: string[] } | undefined} */
+  let best;
   for (const group of trails.autogenerated) {
     const contains =
       group.directory === '' ||
@@ -1537,8 +1701,12 @@ const OTHER_SECTION = 'Other pages';
  * second under the site's own name. A repeated label is collapsed, because a
  * workspace and its only section often carry the same one and "Platform /
  * Platform" names nothing twice.
+ *
+ * @param {string[] | null} sections
+ * @param {string} siteTitle
+ * @returns {string}
  */
-function sectionName(sections: string[] | null, siteTitle: string): string {
+function sectionName(sections, siteTitle) {
   if (sections === null) return OTHER_SECTION;
   const labels = sections.filter(
     (label, index) => index === 0 || label !== sections[index - 1],
@@ -1546,11 +1714,14 @@ function sectionName(sections: string[] | null, siteTitle: string): string {
   return labels.length > 0 ? labels.join(' / ') : siteTitle;
 }
 
-function groupBySection(
-  pages: readonly PageRecord[],
-  siteTitle: string,
-): [string, PageRecord[]][] {
-  const groups = new Map<string, PageRecord[]>();
+/**
+ * @param {readonly PageRecord[]} pages
+ * @param {string} siteTitle
+ * @returns {[string, PageRecord[]][]}
+ */
+function groupBySection(pages, siteTitle) {
+  /** @type {Map<string, PageRecord[]>} */
+  const groups = new Map();
   for (const page of pages) {
     const name = sectionName(page.sections, siteTitle);
     const bucket = groups.get(name);
@@ -1560,10 +1731,12 @@ function groupBySection(
   return [...groups];
 }
 
-function llmsIndex(
-  pages: readonly PageRecord[],
-  site: { title: string; description: string | undefined },
-): string {
+/**
+ * @param {readonly PageRecord[]} pages
+ * @param {{ title: string; description: string | undefined }} site
+ * @returns {string}
+ */
+function llmsIndex(pages, site) {
   const lines = [`# ${site.title}`, ''];
   if (site.description) lines.push(`> ${site.description}`, '');
 
@@ -1578,11 +1751,13 @@ function llmsIndex(
   return `${lines.join('\n').trimEnd()}\n`;
 }
 
-function llmsFull(
-  pages: readonly PageRecord[],
-  origin: string,
-  onSkipped: (page: PageRecord) => (skip: SidecarSkip) => void,
-): string {
+/**
+ * @param {readonly PageRecord[]} pages
+ * @param {string} origin
+ * @param {(page: PageRecord) => (skip: SidecarSkip) => void} onSkipped
+ * @returns {string}
+ */
+function llmsFull(pages, origin, onSkipped) {
   return `${pages
     .map((page) => {
       const rendition = renderMarkdown(page.body, {
@@ -1598,11 +1773,13 @@ function llmsFull(
     .join('\n\n---\n\n')}\n`;
 }
 
-function rssFeed(
-  posts: readonly PageRecord[],
-  site: { title: string; description: string | undefined },
-  feedUrl: string,
-): string {
+/**
+ * @param {readonly PageRecord[]} posts
+ * @param {{ title: string; description: string | undefined }} site
+ * @param {string} feedUrl
+ * @returns {string}
+ */
+function rssFeed(posts, site, feedUrl) {
   const items = posts
     .map((post) =>
       [
@@ -1642,7 +1819,12 @@ function rssFeed(
  * The built page for a route, under either build format: a directory with an
  * index in it, or a file named for the slug.
  */
-function readRouteHtml(outDir: string, slug: string): string | null {
+/**
+ * @param {string} outDir
+ * @param {string} slug
+ * @returns {string | null}
+ */
+function readRouteHtml(outDir, slug) {
   const parts = slug.split('/').filter(Boolean);
   const candidates = [join(outDir, ...parts, 'index.html')];
   if (parts.length > 0) {
@@ -1656,68 +1838,60 @@ function readRouteHtml(outDir: string, slug: string): string | null {
   return null;
 }
 
-function write(directory: string, name: string, contents: string) {
+/**
+ * @param {string} directory
+ * @param {string} name
+ * @param {string} contents
+ */
+function write(directory, name, contents) {
   mkdirSync(directory, { recursive: true });
   writeFileSync(join(directory, name), contents, 'utf8');
 }
 
 /* Beside this module in source, one directory up in the compiled copy a
    release carries for Node to load from node_modules. */
-function packagedLogo(): URL {
+/** @returns {URL} */
+function packagedLogo() {
   const beside = new URL('./ambiq-logo.svg', import.meta.url);
   return existsSync(beside)
     ? beside
     : new URL('../ambiq-logo.svg', import.meta.url);
 }
 
-export interface DiscoverabilityBuild {
-  /** The project root, for the source paths and the git history. */
-  root: string;
-  /** The directory of the docs pages. */
-  contentDir: string;
-  /** The built site. */
-  outDir: string;
-  /** The deploy origin or any absolute URL on it. */
-  site: string;
-  /** The base path, `/helia-ui`. */
-  base: string;
-  siteTitle: string;
-  siteDescription?: string;
-  sidebar: readonly SidebarItem[];
-  resolved?: ResolvedDiscoverability;
-  /**
-   * Puts an authored body into the MDX form the rendition logic reads. A
-   * framework whose pages are written in another dialect (mdsvex) supplies it.
-   */
-  readBody?: (body: string) => string;
-  /** Whether a source is read as MDX. By extension when unset. */
-  mdx?: (sourcePath: string) => boolean;
-  /**
-   * Writes `sitemap-index.xml` and `sitemap-0.xml`. Off for Starlight, which
-   * installs `@astrojs/sitemap` and runs it after this step.
-   */
-  sitemap?: boolean;
-  /** A blog collection, published as `rss.xml` when the directory exists. */
-  blogDir?: string;
-  /** SVG markup for the Open Graph card. The Ambiq logo when unset. */
-  logo?: string;
-  /** Where a skipped sidecar is reported. */
-  warn?: (message: string) => void;
-}
+/**
+ * @typedef {object} DiscoverabilityBuild
+ * @property {string} root The project root, for the source paths and the git history.
+ * @property {string} contentDir The directory of the docs pages.
+ * @property {string} outDir The built site.
+ * @property {string} site The deploy origin or any absolute URL on it.
+ * @property {string} base The base path, `/helia-ui`.
+ * @property {string} siteTitle
+ * @property {string} [siteDescription]
+ * @property {readonly SidebarItem[]} sidebar
+ * @property {ResolvedDiscoverability} [resolved]
+ * @property {(body: string) => string} [readBody] Puts an authored body into the MDX form the rendition logic reads. A framework whose pages are written in another dialect (mdsvex) supplies it.
+ * @property {(sourcePath: string) => boolean} [mdx] Whether a source is read as MDX. By extension when unset.
+ * @property {boolean} [sitemap] Writes `sitemap-index.xml` and `sitemap-0.xml`. Off for Starlight, which installs `@astrojs/sitemap` and runs it after this step.
+ * @property {string} [blogDir] A blog collection, published as `rss.xml` when the directory exists.
+ * @property {string} [logo] SVG markup for the Open Graph card. The Ambiq logo when unset.
+ * @property {(message: string) => void} [warn] Where a skipped sidecar is reported.
+ */
 
-export interface DiscoverabilityResult {
-  routes: number;
-  rss: boolean;
-}
+/**
+ * @typedef {object} DiscoverabilityResult
+ * @property {number} routes
+ * @property {boolean} rss
+ */
 
 /**
  * Writes the Markdown renditions, Open Graph cards, `llms.txt`,
  * `llms-full.txt`, `content-index.json`, `robots.txt` and, where asked, the
  * sitemap and the RSS feed into a built site.
+ *
+ * @param {DiscoverabilityBuild} options
+ * @returns {DiscoverabilityResult}
  */
-export function writeDiscoverability(
-  options: DiscoverabilityBuild,
-): DiscoverabilityResult {
+export function writeDiscoverability(options) {
   const resolved = options.resolved ?? resolveDiscoverability(undefined);
   const { root, contentDir, outDir } = options;
   const origin = new URL(options.site).origin;
@@ -1726,10 +1900,9 @@ export function writeDiscoverability(
     title: options.siteTitle,
     description: options.siteDescription,
   };
-  const warn = options.warn ?? ((message: string) => console.warn(message));
-  const readBody = options.readBody ?? ((body: string) => body);
-  const isMdx =
-    options.mdx ?? ((sourcePath: string) => sourcePath.endsWith('.mdx'));
+  const warn = options.warn ?? ((message) => console.warn(message));
+  const readBody = options.readBody ?? ((body) => body);
+  const isMdx = options.mdx ?? ((sourcePath) => sourcePath.endsWith('.mdx'));
 
   const dates = lastModifiedDates(root, contentDir);
   const trails = sidebarTrails(options.sidebar, base);
@@ -1737,8 +1910,10 @@ export function writeDiscoverability(
      site that turns both off pays nothing for the pass over the HTML. */
   const renditions = resolved.markdown || resolved.llms;
 
-  const undocumented: string[] = [];
-  const pages: PageRecord[] = [];
+  /** @type {string[]} */
+  const undocumented = [];
+  /** @type {PageRecord[]} */
+  const pages = [];
 
   for (const path of collectSources(contentDir)) {
     const source = readFileSync(path, 'utf8');
@@ -1793,10 +1968,15 @@ export function writeDiscoverability(
 
   /* One line per route and kind, however many artifacts are rendered from it:
      a kind that turns itself off is one fact about the page. */
-  const warned = new Set<string>();
+  /** @type {Set<string>} */
+  const warned = new Set();
+  /**
+   * @param {PageRecord} page
+   * @returns {(skip: SidecarSkip) => void}
+   */
   const reportSkips =
-    (page: PageRecord) =>
-    ({ kind, source, page: rendered }: SidecarSkip) => {
+    (page) =>
+    ({ kind, source, page: rendered }) => {
       const key = `${page.route} ${kind}`;
       if (warned.has(key)) return;
       warned.add(key);
@@ -1811,7 +1991,7 @@ export function writeDiscoverability(
   // both halves are stable, so the artifacts are byte-stable.
   const ordered = [...trails.named.keys()]
     .map((slug) => pages.find((page) => page.slug === slug))
-    .filter((page): page is PageRecord => page !== undefined);
+    .filter(/** @returns {page is PageRecord} */ (page) => page !== undefined);
   const remaining = pages
     .filter((page) => !ordered.includes(page))
     .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
@@ -1909,11 +2089,11 @@ export function writeDiscoverability(
 
   const rss = options.blogDir !== undefined && existsSync(options.blogDir);
   if (rss) {
-    const blogDir = options.blogDir!;
+    const blogDir = /** @type {string} */ (options.blogDir);
     const posts = collectSources(blogDir).map((path) => {
       const { data, body } = readFrontmatter(readFileSync(path, 'utf8'));
       const slug = `blog/${slugFor(relative(blogDir, path))}`;
-      return {
+      return /** @satisfies {PageRecord} */ ({
         slug,
         route: `${base}${slug}/`,
         url: `${origin}${base}${slug}/`,
@@ -1926,7 +2106,7 @@ export function writeDiscoverability(
         body,
         sections: ['Blog'],
         sidecars: [],
-      } satisfies PageRecord;
+      });
     });
     write(outDir, 'rss.xml', rssFeed(posts, site, `${origin}${base}rss.xml`));
   }

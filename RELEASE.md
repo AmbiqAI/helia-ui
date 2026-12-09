@@ -72,11 +72,14 @@ the button at once.
 The tag does not point at the main commit CI passed but at one commit on top of
 it that belongs to no branch. `.github/scripts/release-build.mjs` adds exactly
 what an install from git needs and main does not carry: the Svelte package's
-`dist/`, which `svelte-package` writes, and core compiled to `dist/` with its
-exports pointed there, because Node refuses to strip types from a `.ts` file
-under `node_modules` and the Svelte Vite plugins load core in Node. CI's
-installable-package job builds the same commit on every pull request and installs
-both packages from it.
+`dist/`, which `svelte-package` writes, with the `prepare` script a git install
+would otherwise run. Core needs no build: Node refuses to strip types from a
+`.ts` file under `node_modules`, so the core modules a site's Vite config loads
+(discoverability and renditions) are JavaScript with JSDoc types on main, and
+everything else in core is compiled by the site's own build. CI's
+installable-package job builds the same commit on every pull request, installs
+both packages from it with scripts on, and imports each entry point a site's
+config loads with plain Node.
 
 When the dependency tree changed, regenerate `THIRD-PARTY-NOTICES.md` with
 `pnpm --filter @ambiqai/helia-ui run notices`. Validation fails on a stale file,
@@ -120,8 +123,8 @@ which records, for the Astro package,
   sheets and models from core rather than carrying copies. Its gallery deploys
   at `/helia-ui/svelte/` beside the Astro one, and its links moved there with
   it.
-- A tag points at a release-only commit that carries the Svelte `dist/` and
-  core compiled for Node; main stays source only.
+- A tag points at a release-only commit that carries the Svelte `dist/`; main
+  stays source only. Core installs from the tag as it is on main.
 
 ## What changed in 0.1.0-alpha.26
 

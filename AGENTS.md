@@ -70,7 +70,7 @@ headless.
 
 `RELEASE.md` is the process of record. Every package releases at one version
 under one tag `v<version>`, and the tag points at a release-only commit that
-adds the built `dist/` directories main does not carry. Sites install from the
+adds the Svelte package's built `dist/`, which main does not carry. Sites install from the
 tag with pnpm, naming the package directory:
 
 ```sh

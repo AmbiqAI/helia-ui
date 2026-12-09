@@ -2,18 +2,29 @@
 // Copyright (c) 2026, Ambiq
 /*
  * The per-page helpers a site's head needs to point at what the build writes.
- * They live apart from ./discoverability.ts because that module reads the file
+ * They live apart from ./discoverability.js because that module reads the file
  * system, and a head rendered in the browser bundle must not pull it in.
  */
 
-export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
+export const OG_IMAGE_SIZE = /** @type {const} */ ({
+  width: 1200,
+  height: 630,
+});
 
-/** The directory rule the build writes renditions by. */
-export const markdownHref = (pathname: string) =>
+/**
+ * The directory rule the build writes renditions by.
+ *
+ * @param {string} pathname
+ */
+export const markdownHref = (pathname) =>
   `${pathname.endsWith('/') ? pathname : `${pathname}/`}index.md`;
 
-/** The directory rule the build writes Open Graph cards by. */
-export const ogImageHref = (pathname: string) =>
+/**
+ * The directory rule the build writes Open Graph cards by.
+ *
+ * @param {string} pathname
+ */
+export const ogImageHref = (pathname) =>
   `${pathname.endsWith('/') ? pathname : `${pathname}/`}og.svg`;
 
 /**
@@ -24,8 +35,11 @@ export const ogImageHref = (pathname: string) =>
  * the page's own frontmatter to be parsed as markup. `<`, `>` and `&` have a
  * JSON escape that no parser can mistake, and the value they carry is
  * unchanged for anything reading the JSON. See AmbiqAI/helia-ui#136.
+ *
+ * @param {unknown} value
+ * @returns {string}
  */
-export const serializeJsonLd = (value: unknown): string =>
+export const serializeJsonLd = (value) =>
   JSON.stringify(value)
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')

@@ -16,9 +16,11 @@
  * the values, so the part is what says them. See AmbiqAI/helia-ui#167.
  */
 
-/** What a sidecar stands for, which is what the splice matches it on. */
-export type RenditionKind =
-  'terminal' | 'link-card' | 'card' | 'button' | 'reference-browser';
+/**
+ * What a sidecar stands for, which is what the splice matches it on.
+ *
+ * @typedef {'terminal' | 'link-card' | 'card' | 'button' | 'reference-browser'} RenditionKind
+ */
 
 export const RENDITION_ATTRIBUTE = 'data-helia-rendition';
 
@@ -37,12 +39,19 @@ const CONTROL = /[\u0001-\u001f\u007f]/g;
  */
 const BLOCK_CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
 
-/** Drops every control character a value has no business carrying. */
-export const stripBlockControl = (value: string): string =>
-  value.replace(BLOCK_CONTROL, '');
+/**
+ * Drops every control character a value has no business carrying.
+ *
+ * @param {string} value
+ * @returns {string}
+ */
+export const stripBlockControl = (value) => value.replace(BLOCK_CONTROL, '');
 
-export const stripControl = (value: string): string =>
-  value.replace(CONTROL, '');
+/**
+ * @param {string} value
+ * @returns {string}
+ */
+export const stripControl = (value) => value.replace(CONTROL, '');
 
 /**
  * A run of plain text as inline Markdown: the `[...]` half of a link, a card's
@@ -54,8 +63,11 @@ export const stripControl = (value: string): string =>
  * on: this text has been read back out of rendered HTML with its entities
  * decoded, so a summary a page escaped as `&lt;img onerror=...&gt;` would
  * otherwise reach a reader of the rendition as live markup.
+ *
+ * @param {string} value
+ * @returns {string}
  */
-export const linkText = (value: string): string =>
+export const linkText = (value) =>
   stripControl(value).replace(/([\\[\]<&])/g, '\\$1');
 
 /**
@@ -64,27 +76,42 @@ export const linkText = (value: string): string =>
  * What the source pass reduces carries the page's own links and code spans, so
  * it cannot be escaped as plain text; the one thing in it that is neither its
  * syntax nor its prose is a tag opener the tag pass left behind.
+ *
+ * @param {string} value
+ * @returns {string}
  */
-export const escapeMarkup = (value: string): string =>
-  value.replace(/(?<!\\)</g, '\\<');
+export const escapeMarkup = (value) => value.replace(/(?<!\\)</g, '\\<');
 
 /**
  * Text for the `(...)` half of a link.
  *
  * A target holding whitespace or a parenthesis needs the pointy form to stay
  * one target, and `<` and `>` inside it need escaping in turn.
+ *
+ * @param {string} value
+ * @returns {string}
  */
-export const linkTarget = (value: string): string => {
+export const linkTarget = (value) => {
   const href = stripControl(value);
   return /[\s()]/.test(href) ? `<${href.replace(/([\\<>])/g, '\\$1')}>` : href;
 };
 
-/** The longest run of backticks in a string, which a fence has to clear. */
-const longestRun = (value: string): number =>
-  Math.max(0, ...[...value.matchAll(/`+/g)].map((run) => run[0]!.length));
+/**
+ * The longest run of backticks in a string, which a fence has to clear.
+ *
+ * @param {string} value
+ * @returns {number}
+ */
+const longestRun = (value) =>
+  Math.max(0, ...[...value.matchAll(/`+/g)].map((run) => run[0].length));
 
-/** A fenced block whose fence clears the longest run of backticks inside it. */
-export const codeFence = (body: string, language = 'text'): string => {
+/**
+ * A fenced block whose fence clears the longest run of backticks inside it.
+ *
+ * @param {string} body
+ * @returns {string}
+ */
+export const codeFence = (body, language = 'text') => {
   const fence = '`'.repeat(Math.max(3, longestRun(body) + 1));
   return `${fence}${language}\n${body}\n${fence}`;
 };
@@ -96,22 +123,30 @@ export const codeFence = (body: string, language = 'text'): string => {
  * as such. A caller holding Markdown rather than text -- the source pass, whose
  * description is a reduced run of the page's own prose -- composes the line
  * itself rather than escaping its syntax away.
+ *
+ * @param {string} title
+ * @param {string} href
+ * @param {string} [description]
+ * @returns {string}
  */
-export const linkItem = (
-  title: string,
-  href: string,
-  description?: string,
-): string => {
+export const linkItem = (title, href, description) => {
   const line = `- [${linkText(title)}](${linkTarget(href)})`;
   const trailing = description?.trim();
   return trailing ? `${line}: ${linkText(trailing)}` : line;
 };
 
-/** `[label](href)`, for a control whose whole content is its label. */
-export const inlineLink = (label: string, href: string): string =>
+/**
+ * `[label](href)`, for a control whose whole content is its label.
+ *
+ * @param {string} label
+ * @param {string} href
+ * @returns {string}
+ */
+export const inlineLink = (label, href) =>
   `[${linkText(label)}](${linkTarget(href)})`;
 
-const ENTITIES: Record<string, string> = {
+/** @type {Record<string, string>} */
+const ENTITIES = {
   amp: '&',
   lt: '<',
   gt: '>',
@@ -120,8 +155,12 @@ const ENTITIES: Record<string, string> = {
   nbsp: ' ',
 };
 
-const decodeEntities = (value: string): string =>
-  value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, body: string) => {
+/**
+ * @param {string} value
+ * @returns {string}
+ */
+const decodeEntities = (value) =>
+  value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, body) => {
     if (body.startsWith('#')) {
       const code =
         body.startsWith('#x') || body.startsWith('#X')
@@ -146,17 +185,21 @@ const OPAQUE = new Set(['script', 'style', 'template', 'svg', 'noscript']);
  * Astro hands it, and a sidecar carries text. What the page hides from a
  * screen reader it hides from an agent too, which is what keeps `LinkCard`'s
  * motion cue out of a card's title.
+ *
+ * @param {string} html
+ * @returns {string}
  */
-export function renditionText(html: string): string {
+export function renditionText(html) {
   let out = '';
   let index = 0;
   /* The element being skipped and how deep the same name is nested inside it,
      so an `aria-hidden` wrapper ends at its own closing tag. */
-  let skip: { name: string; depth: number } | null = null;
+  /** @type {{ name: string; depth: number } | null} */
+  let skip = null;
 
   for (const match of html.matchAll(TAG)) {
     const [tag, closing, rawName, attributes] = match;
-    const name = rawName!.toLowerCase();
+    const name = rawName.toLowerCase();
     if (skip === null && index < match.index) {
       out += html.slice(index, match.index);
     }
@@ -173,7 +216,7 @@ export function renditionText(html: string): string {
 
     if (closing === '/' || tag.endsWith('/>')) continue;
     const hidden =
-      OPAQUE.has(name) || /\baria-hidden\s*=\s*["']?true/i.test(attributes!);
+      OPAQUE.has(name) || /\baria-hidden\s*=\s*["']?true/i.test(attributes);
     if (hidden) skip = { name, depth: 0 };
   }
 
@@ -198,18 +241,26 @@ export function renditionText(html: string): string {
  * openings is joined by one more, which is what makes the round trip exact. Nothing else
  * in the block is markup, which is why the sidecar is a script rather than a
  * template: what is written is what is read back, entities and all.
+ *
+ * @param {string} markdown
+ * @returns {string}
  */
-export const escapeRendition = (markdown: string): string =>
+export const escapeRendition = (markdown) =>
   markdown.replace(
     /<(\\*)(\/|!--)/g,
-    (_, held: string, opener: string) => `<${held}\\${opener}`,
+    (_, held, opener) => `<${held}\\${opener}`,
   );
 
-/** Takes back out what `escapeRendition` held. */
-export const unescapeRendition = (raw: string): string =>
+/**
+ * Takes back out what `escapeRendition` held.
+ *
+ * @param {string} raw
+ * @returns {string}
+ */
+export const unescapeRendition = (raw) =>
   raw.replace(
     /<(\\+)(\/|!--)/g,
-    (_, held: string, opener: string) => `<${held.slice(1)}${opener}`,
+    (_, held, opener) => `<${held.slice(1)}${opener}`,
   );
 
 /**
@@ -219,8 +270,10 @@ export const unescapeRendition = (raw: string): string =>
  * part in the box the page lays out, so the sidecar cannot move a pixel of
  * what a reader sees. The Pagefind marker is belt and braces: search already
  * skips a script, and the attribute says why it must keep doing so.
+ *
+ * @param {RenditionKind} kind
  */
-export const renditionAttributes = (kind: RenditionKind) => ({
+export const renditionAttributes = (kind) => ({
   type: 'text/markdown',
   [RENDITION_ATTRIBUTE]: kind,
   'data-pagefind-ignore': true,
