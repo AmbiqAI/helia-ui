@@ -28,14 +28,28 @@ export const FAILURES = [
   /Error while loading config/,
 ];
 
+/* CI forces color, and the dev servers then wrap the URL and the error lines
+   in escape sequences that would split every pattern here. */
+const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
+
+/** A dev server's output with its color escapes removed. */
+export function plain(output) {
+  return output.replace(ANSI, '');
+}
+
 /** The failure lines in a dev server's output, in order. */
 export function failuresIn(output) {
-  return output
+  return plain(output)
     .split(/\r?\n/)
     .filter((line) => FAILURES.some((pattern) => pattern.test(line)));
 }
 
 const LOCAL_URL = /Local:?\s+(http:\/\/localhost:\d+)/;
+
+/** The origin a dev server says it is listening on, once it has said so. */
+export function localOrigin(output) {
+  return LOCAL_URL.exec(plain(output))?.[1];
+}
 
 async function main() {
   const { values } = parseArgs({
@@ -73,7 +87,7 @@ async function main() {
   const deadline = Date.now() + Number(values.timeout) * 1000;
   let origin;
   while (!origin && Date.now() < deadline && server.exitCode === null) {
-    origin = LOCAL_URL.exec(output)?.[1];
+    origin = localOrigin(output);
     if (!origin) await new Promise((resolve) => setTimeout(resolve, 250));
   }
 
@@ -89,7 +103,7 @@ async function main() {
 
   const failures = failuresIn(output);
   if (status !== 200 || failures.length > 0) {
-    console.error(output);
+    console.error(plain(output));
     console.error(
       `check-dev-server: ${values.filter} ${values.path} answered ${status}` +
         (failures.length

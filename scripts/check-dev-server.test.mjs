@@ -2,7 +2,7 @@
 // Copyright (c) 2026, Ambiq
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { failuresIn } from './check-dev-server.mjs';
+import { failuresIn, localOrigin } from './check-dev-server.mjs';
 
 test('a failed dependency scan is a failure even though the server still starts', () => {
   const output = [
@@ -22,4 +22,19 @@ test('a clean startup reports nothing', () => {
     '200 GET /helia-ui/svelte/',
   ].join('\n');
   assert.deepEqual(failuresIn(output), []);
+});
+
+/* As CI prints them, where FORCE_COLOR is set. */
+const ESC = '\u001b';
+const vite = `  ${ESC}[32m➜${ESC}[39m  ${ESC}[1mLocal${ESC}[22m:   ${ESC}[36mhttp://localhost:${ESC}[1m5173${ESC}[22m/helia-ui/svelte${ESC}[39m`;
+const astro = `${ESC}[2m┃${ESC}[22m Local    ${ESC}[36mhttp://localhost:4321/helia-ui${ESC}[39m`;
+
+test('the origin is found in colored output from Vite and from Astro', () => {
+  assert.equal(localOrigin(vite), 'http://localhost:5173');
+  assert.equal(localOrigin(astro), 'http://localhost:4321');
+});
+
+test('a colored failure line is still a failure', () => {
+  const output = `${ESC}[31m[PARSE_ERROR]${ESC}[39m Expected a semicolon\n${vite}`;
+  assert.equal(failuresIn(output).length, 1);
 });
