@@ -22,7 +22,7 @@
  * - the table of contents: the bundle collects every heading into the page's
  *   `plugin_data`, which the shell reads.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { callouts } from '@mdsvex/plugin-callouts';
 import type { Bundle, MdsvexOptions, ParsePlugin } from 'mdsvex';
@@ -35,6 +35,29 @@ import { renderMermaidToSvg } from './mermaid.ts';
  * absolute paths beside this file: the same call works from the source tree
  * (`.ts`) and from the published package (`.js`).
  */
+/*
+ * The callouts plugin names its directive module by package specifier, and
+ * mdsvex resolves that from the site's root. Under pnpm a site sees only its
+ * own dependencies, not this package's, so the specifier is resolved here,
+ * where `@mdsvex/plugin-callouts` is a dependency, and handed on as a path.
+ */
+const calloutsFromHere = (): Bundle => {
+  const bundle = callouts({ css: false });
+  const name = '@mdsvex/plugin-callouts';
+  /* The directive modules are exported under the `svelte` condition only,
+     which Node's resolver does not apply, so the path is read from the
+     package's own `exports`. */
+  const manifestUrl = import.meta.resolve(`${name}/package.json`);
+  const manifest = JSON.parse(
+    readFileSync(fileURLToPath(manifestUrl), 'utf8'),
+  ) as { exports: Record<string, { svelte?: string }> };
+  const subpath = `.${(bundle.module as string).slice(name.length)}`;
+  const target = manifest.exports[subpath]?.svelte;
+  if (!target)
+    throw new Error(`${name} exports no svelte entry for ${subpath}`);
+  return { ...bundle, module: fileURLToPath(new URL(target, manifestUrl)) };
+};
+
 const beside = (name: string) => {
   const path = fileURLToPath(new URL(name, import.meta.url));
   return name.endsWith('.ts') && !existsSync(path)
@@ -161,7 +184,7 @@ export function heliaMarkdown({
     },
     ...options,
     plugins: [
-      callouts({ css: false }),
+      calloutsFromHere(),
       heliaBundle(code?.tone ?? 'default', options.math !== false),
       ...(options.plugins ?? []),
     ],
