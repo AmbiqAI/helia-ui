@@ -12,6 +12,12 @@
   "imports": {
     "#site/*": "./src/site/*"
   },
+  "//": [
+    "API reference: to regenerate it before every build, add this line to scripts.",
+    "\"prebuild\": \"helia-ui-svelte-pyref --input ../griffe.json --out src/content/docs/reference/api --public static --base /PRODUCT-REPO-NAME/ --sidebar src/site/api-sidebar.json\"",
+    "Pages land in src/content/docs/reference/api, the JSON and llms.txt in static/, the shell sidebar group in src/site/api-sidebar.json.",
+    "helia-ui-svelte-doxyref (--xml <dir>) and helia-ui-svelte-tsref (--json <file>) take the same flags for C, C++ and TypeScript."
+  ],
   "scripts": {
     "dev": "vite dev",
     "start": "vite dev",

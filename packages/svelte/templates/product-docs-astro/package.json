@@ -9,6 +9,12 @@
   "engines": {
     "node": ">=24"
   },
+  "//": [
+    "API reference: to regenerate it before every build, add this line to scripts.",
+    "\"prebuild\": \"helia-ui-pyref --input ../griffe.json --out src/content/docs/reference/api --public public --base /PRODUCT-REPO-NAME/ --sidebar src/generated/api-sidebar.json\"",
+    "The pages are Starlight MDX composing @ambiqai/helia-ui's Astro Ref* parts, so this site runs that package's bins, not the Svelte package's.",
+    "helia-ui-doxyref (--xml <dir>) and helia-ui-tsref (--json <file>) take the same flags for C, C++ and TypeScript."
+  ],
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
