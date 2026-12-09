@@ -20,10 +20,13 @@
   } = $props();
 </script>
 
+<!-- `role="tooltip"`: Bits UI's content has no role, so assistive
+     technology found no tooltip where Radix's names one. -->
 <TooltipPortal {...portalProps}>
   <TooltipPrimitive.Content
     bind:ref
     data-slot="tooltip-content"
+    role="tooltip"
     {sideOffset}
     {side}
     class={cn(

@@ -53,24 +53,33 @@ async function state(page: Page, trigger: string, index: number) {
         .filter(([, value]) => value !== null),
     ),
   );
-  const focused = await page.evaluate(() => {
-    const active = document.activeElement as HTMLElement | null;
-    if (!active || active === document.body) return 'body';
+  const [focused, current] = await page.evaluate(() => {
+    const describe = (node: Element | null) => {
+      if (!node || node === document.body) return 'body';
+      return [
+        node.getAttribute('role') ?? node.tagName.toLowerCase(),
+        node.getAttribute('data-slot') ?? '',
+        /* Without whitespace: how the text nodes between elements fall is
+           markup, not what a reader hears. */
+        (node.getAttribute('aria-label') ?? node.textContent ?? '')
+          .replace(/\s+/g, '')
+          .slice(0, 60),
+      ].join(' ');
+    };
+    const active = document.activeElement;
+    /* What assistive technology reports as focused: the active element, or
+       the descendant it points at with aria-activedescendant. */
+    const descendant = active?.getAttribute('aria-activedescendant');
     return [
-      active.getAttribute('role') ?? active.tagName.toLowerCase(),
-      active.getAttribute('data-slot') ?? '',
-      /* Without whitespace: how the text nodes between elements fall is
-         markup, not what a reader hears. */
-      (active.getAttribute('aria-label') ?? active.textContent ?? '')
-        .replace(/\s+/g, '')
-        .slice(0, 60),
-    ].join(' ');
+      describe(active),
+      describe(descendant ? document.getElementById(descendant) : active),
+    ];
   });
   const popups = page.locator(POPUPS);
   const open: string[] = [];
   for (let one = 0; one < (await popups.count()); one += 1)
     open.push(await popups.nth(one).ariaSnapshot());
-  return { attributes, focused, open };
+  return { attributes, focused, current, open };
 }
 
 async function drive(page: Page, trigger: string, index: number) {
@@ -132,30 +141,50 @@ for (const path of PAGES) {
             await drive(pages.astro, trigger, index),
             await drive(pages.svelte, trigger, index),
           ];
+          const entry = allowed('behavior', id);
+          /* An entry with `only.fields` lets those fields of a step differ
+             and nothing else; one without lets the component differ. */
+          const fields = entry?.only?.fields ?? [];
+          const without = (value: object) =>
+            JSON.stringify(
+              Object.fromEntries(
+                Object.entries(value).filter(
+                  ([name]) => !fields.includes(name),
+                ),
+              ),
+            );
+          const show = (step: string) =>
+            `${step}:\n  astro  ${JSON.stringify(a[step])}\n  svelte ${JSON.stringify(s[step])}`;
           const differences = Object.keys(a)
             .filter(
               (step) => JSON.stringify(a[step]) !== JSON.stringify(s[step]),
             )
-            .map(
-              (step) =>
-                `${step}:\n  astro  ${JSON.stringify(a[step])}\n  svelte ${JSON.stringify(s[step])}`,
-            );
-          const entry = allowed('behavior', id);
+            .map(show);
+          const rest = entry?.only
+            ? Object.keys(a)
+                .filter((step) => without(a[step]!) !== without(s[step]!))
+                .map(show)
+            : [];
+          const failed = entry
+            ? differences.length === 0 || rest.length > 0
+            : differences.length > 0;
           outcomes.push({
             id,
-            status: differences.length
-              ? entry
-                ? 'allowed'
-                : 'fail'
-              : entry
-                ? 'fail'
-                : 'pass',
-            detail: differences.length ? differences.join('\n') : entry?.reason,
+            status: failed ? 'fail' : entry ? 'allowed' : 'pass',
+            detail: rest.length
+              ? `beyond the allowlisted difference:\n${rest.join('\n')}`
+              : differences.length && !entry
+                ? differences.join('\n')
+                : entry?.reason,
           });
-          if (differences.length && !entry)
+          if (!entry && differences.length)
             failures.push(`${id}\n${differences.join('\n')}`);
-          if (!differences.length && entry)
+          if (entry && !differences.length)
             failures.push(`${id} is allowlisted but now matches`);
+          if (entry && rest.length)
+            failures.push(
+              `${id} beyond its allowlisted difference\n${rest.join('\n')}`,
+            );
         } finally {
           await pages.close();
         }

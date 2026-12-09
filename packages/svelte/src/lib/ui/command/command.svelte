@@ -9,6 +9,7 @@
     ref = $bindable(null),
     value = $bindable(''),
     class: className,
+    children,
     ...restProps
   }: CommandPrimitive.RootProps & {
     api?: CommandRootApi | null;
@@ -25,4 +26,13 @@
     className,
   )}
   {...restProps}
-/>
+>
+  <!-- Bits UI gives the root `role="application"`, which cmdk's root under
+       helia-ui's React command does not have; it puts the list inside an
+       application region that screen readers announce and treat apart. -->
+  {#snippet child({ props })}
+    <div {...props} role={undefined}>
+      {@render children?.()}
+    </div>
+  {/snippet}
+</CommandPrimitive.Root>

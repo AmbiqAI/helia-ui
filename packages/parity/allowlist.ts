@@ -15,8 +15,8 @@ export type Check =
 
 export interface AllowEntry {
   check: Check;
-  /** The check's own id, as its failure names it. A trailing `*` matches
-      every id that starts with what comes before it. */
+  /** The check's own id, as its failure names it. `*` matches any run of
+      characters, so one entry can cover a component on every page. */
   id: string;
   /** Why the two may differ here. Required. */
   reason: string;
@@ -39,6 +39,9 @@ export interface Ignore {
   /** Computed style: element keys as the failure names them. With its
       `#index`, one element; without, every element with those classes. */
   keys?: readonly string[];
+  /** Behavior: fields of a step's state (`focused`, `current`, `open`,
+      `attributes`) that may differ. */
+  fields?: readonly string[];
 }
 
 export const ALLOWLIST: readonly AllowEntry[] = [
@@ -106,14 +109,24 @@ export const ALLOWLIST: readonly AllowEntry[] = [
       ],
     },
   },
+  {
+    check: 'behavior',
+    id: '* select-trigger *',
+    reason:
+      'Radix moves DOM focus into the open listbox, onto the selected option. Bits UI keeps DOM focus on the trigger and points at the highlighted option with aria-activedescendant, which is how its keyboard handling works, so moving focus would mean forking it. Assistive technology reports the same option as focused either way, and that, the `current` field, still has to match, as do the open state and the listbox.',
+    only: { fields: ['focused'] },
+  },
 ];
 
 export function allowed(check: Check, id: string): AllowEntry | undefined {
   return ALLOWLIST.find(
     (entry) =>
       entry.check === check &&
-      (entry.id.endsWith('*')
-        ? id.startsWith(entry.id.slice(0, -1))
-        : entry.id === id),
+      new RegExp(
+        `^${entry.id
+          .split('*')
+          .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+          .join('.*')}$`,
+      ).test(id),
   );
 }
