@@ -1,0 +1,36 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
+/* Copyright (c) 2026, Ambiq */
+/*
+ * This site's Tailwind v4 entry.
+ *
+ * The theme mapping, the layer order and the shell's variable bridge come from
+ * the package. What stays here is the scan list, because Tailwind resolves a
+ * `@source` glob relative to the file that declares it: a glob written inside
+ * the package would point into node_modules, so only this file can name both
+ * this tree and the package's.
+ *
+ * The `starlight-` entry rather than `tailwind.css`: it is the same entry with
+ * the docs shell's `--sl-*` variable bridge in front, which only a site drawn
+ * in the shell needs. An app without the shell imports `tailwind.css`.
+ */
+
+@import '@ambiqai/helia-ui-svelte/styles/starlight-tailwind.css';
+@import '@ambiqai/helia-ui-svelte/styles/shell.css';
+/* Drop this line and the mermaid fence in guides/index.md together if the
+   site has no diagrams. */
+@import '@ambiqai/helia-ui-svelte/styles/mermaid.css';
+@import 'katex/dist/katex.min.css';
+@import './styles/site.css';
+
+/* Automatic detection is off, so the emitted stylesheet is a function of this
+   list and nothing else. Add a directory here the moment you author in it. */
+@source './routes/**/*.svelte';
+@source './content/**/*.md';
+
+/* The package's parts and shell render into this site's pages, so they are
+   this site's templates wherever they live. The shadcn-svelte layer (`ui/`)
+   carries by far the largest class vocabulary in the package, so name one of
+   its component directories here (`dist/ui/tabs`) only once a page uses it. */
+@source '../node_modules/@ambiqai/helia-ui-svelte/dist/parts';
+@source '../node_modules/@ambiqai/helia-ui-svelte/dist/shell';
+@source '../node_modules/@ambiqai/helia-ui-svelte/dist/markdown';

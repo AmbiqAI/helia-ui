@@ -104,7 +104,7 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
 
-    # Publication needs repository contents only.
+    # Publication needs repository contents only: the release commit and its tag.
     permissions:
       contents: write
 
@@ -132,16 +132,45 @@ jobs:
             exit 1
           fi
 
-      # The ref API refuses an existing ref with a 422, which is the refusal
-      # that matters: it is atomic, so two runs cannot both believe they are
-      # first.
-      - name: Create the tag
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Main carries source only. A site installs the Svelte package from its
+      # dist/ and loads core from Node, so the tag points at one commit on top
+      # of the verified one that adds exactly those build outputs.
+      - name: Build the release commit
+        id: release
+        env:
+          GIT_AUTHOR_NAME: ${{ github.actor }}
+          GIT_AUTHOR_EMAIL: ${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com
+          GIT_COMMITTER_NAME: ${{ github.actor }}
+          GIT_COMMITTER_EMAIL: ${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com
         run: |
           set -euo pipefail
-          gh api "repos/${GITHUB_REPOSITORY}/git/refs" \
-            --method POST \
-            --field "ref=refs/tags/v${VERSION}" \
-            --field "sha=${SHA}"
+          node .github/scripts/release-build.mjs
+          git add packages/core/package.json
+          git add -f packages/core/dist packages/svelte/dist
+          git commit --quiet -m "build: release artifacts for v${VERSION}"
+          echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
+
+      # A push of a tag that exists is refused without --force, and the server
+      # applies it atomically, so two runs cannot both believe they are first.
+      # The release commit travels with it and belongs to no branch.
+      - name: Create the tag
+        env:
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git push origin "${RELEASE_SHA}:refs/tags/v${VERSION}"
 
       - name: Create the GitHub release
         run: |
@@ -158,4 +187,5 @@ jobs:
             echo "Sites install packages from this tag with pnpm:"
             echo ""
             echo "    pnpm add \"github:AmbiqAI/helia-ui#v${VERSION}&path:/packages/astro\""
+            echo "    pnpm add \"github:AmbiqAI/helia-ui#v${VERSION}&path:/packages/svelte\""
           } >>"${GITHUB_STEP_SUMMARY}"

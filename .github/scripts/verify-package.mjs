@@ -22,7 +22,6 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import {
   existsSync,
   readFileSync,
@@ -112,9 +111,6 @@ for (const [subpath, value] of Object.entries(manifest.exports ?? {})) {
 }
 
 /* Wildcards alone cannot prove that a consumer's named entry point shipped. */
-const consumerRequire = createRequire(
-  join(resolve(values.consumer), 'package.json'),
-);
 const REQUIRED_ENTRIES = {
   '@ambiqai/helia-ui': [
     'astro/ReferenceBrowser',
@@ -127,12 +123,38 @@ const REQUIRED_ENTRIES = {
     'parts/Landing',
   ],
 };
-for (const subpath of REQUIRED_ENTRIES[PACKAGE_NAME] ?? []) {
-  try {
-    consumerRequire.resolve(`${PACKAGE_NAME}/${subpath}`);
-  } catch {
-    fail(`Required consumer entry point "${subpath}" did not ship.`);
+/*
+ * Resolved through the export map by hand rather than with require.resolve: a
+ * Svelte package exports under the `svelte` condition, which Node's resolver
+ * does not apply, while every bundler a site uses does.
+ */
+const CONDITIONS = ['svelte', 'import', 'default'];
+const exportTarget = (subpath) => {
+  for (const [key, value] of Object.entries(manifest.exports ?? {})) {
+    const pattern = key.replace(/^\.\//, '');
+    const [prefix, suffix = ''] = pattern.split('*');
+    const wildcard = pattern.includes('*');
+    if (
+      wildcard
+        ? !(subpath.startsWith(prefix) && subpath.endsWith(suffix))
+        : subpath !== pattern
+    )
+      continue;
+    const match = wildcard
+      ? subpath.slice(prefix.length, subpath.length - suffix.length)
+      : '';
+    const target =
+      typeof value === 'string'
+        ? value
+        : CONDITIONS.map((condition) => value[condition]).find(Boolean);
+    return target?.replace('*', match).replace(/^\.\//, '');
   }
+  return undefined;
+};
+for (const subpath of REQUIRED_ENTRIES[PACKAGE_NAME] ?? []) {
+  const target = exportTarget(subpath);
+  if (!target || !existsSync(join(INSTALLED, target)))
+    fail(`Required consumer entry point "${subpath}" did not ship.`);
 }
 
 /* `bin` entries. The exit status is not the assertion: several of these refuse
@@ -182,6 +204,13 @@ const SUFFIXES = [
 
 const resolves = (from, specifier) => {
   const base = resolve(dirname(from), specifier.split('?')[0]);
+  /* A declaration file's `./x.ts` is read by TypeScript as `./x.d.ts`. */
+  if (
+    from.endsWith('.d.ts') &&
+    base.endsWith('.ts') &&
+    existsSync(base.replace(/\.ts$/, '.d.ts'))
+  )
+    return true;
   return SUFFIXES.some((suffix) => {
     const candidate = `${base}${suffix}`;
     return existsSync(candidate) && statSync(candidate).isFile();

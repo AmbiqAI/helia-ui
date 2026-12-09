@@ -95,18 +95,98 @@ jobs:
           path: packages/astro/docs/playwright-report/
           retention-days: 7
 
-      # Uploaded only for a main build in this repository, because the
-      # deployment workflow is its only consumer. That workflow pulls this exact
-      # artifact out of this run, so what reaches Pages is what the steps above
-      # built and tested.
+      - name: Keep the gallery for the Pages artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: astro-gallery
+          path: packages/astro/docs/dist
+          retention-days: 1
+
+  svelte:
+    name: Svelte package, gallery and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check types
+        run: pnpm --filter @ambiqai/helia-ui-svelte run check
+
+      # The build renders Mermaid through a headless Chromium, and the specs
+      # drive the full one.
+      - name: Install browsers
+        run: pnpm --filter @ambiqai/helia-ui-svelte exec playwright install --with-deps chromium chromium-headless-shell
+
+      # The site, then the package (svelte-package and publint), so a type or
+      # export-map mistake fails here rather than at release.
+      - name: Build gallery and package
+        run: pnpm --filter @ambiqai/helia-ui-svelte run build
+
+      - name: Run gallery browser tests
+        run: pnpm --filter @ambiqai/helia-ui-svelte run test:e2e
+
+      - name: Upload Playwright report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: svelte-playwright-report
+          path: packages/svelte/playwright-report/
+          retention-days: 7
+
+      - name: Keep the gallery for the Pages artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: svelte-gallery
+          path: packages/svelte/build
+          retention-days: 1
+
+  pages:
+    name: Pages artifact
+    # Uploaded only for a main build in this repository, because the deployment
+    # workflow is its only consumer. That workflow pulls this exact artifact out
+    # of this run, so what reaches Pages is what the jobs above built and
+    # tested.
+    if: >-
+      github.repository == 'AmbiqAI/helia-ui' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main'
+    needs: [gallery, svelte]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      # The Astro gallery is the site at /helia-ui/; the Svelte gallery is
+      # built for /helia-ui/svelte/ and goes under it.
+      - name: Download the Astro gallery
+        uses: actions/download-artifact@v8
+        with:
+          name: astro-gallery
+          path: site
+
+      - name: Download the Svelte gallery
+        uses: actions/download-artifact@v8
+        with:
+          name: svelte-gallery
+          path: site/svelte
+
       - name: Upload Pages artifact
-        if: >-
-          github.repository == 'AmbiqAI/helia-ui' &&
-          github.event_name == 'push' &&
-          github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./packages/astro/docs/dist
+          path: ./site
 
   consumer:
     name: Installable packages
@@ -129,6 +209,22 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      # What a tag carries beyond main: the Svelte package's dist/ and core
+      # compiled for Node. The release commits it on a commit off main; here it
+      # goes on a throwaway commit the consumer can install from.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the release artifacts on a throwaway commit
+        id: release
+        run: |
+          set -euo pipefail
+          node .github/scripts/release-build.mjs
+          git add packages/core/package.json
+          git add -f packages/core/dist packages/svelte/dist
+          git -c user.name=ci -c user.email=ci@localhost commit --quiet --no-verify -m "build: release artifacts"
+          echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
+
       # Outside the repository, so nothing resolves through the working tree: a
       # file that `files` omits is absent here even though it is in git, which
       # is the failure a consumer hits and the reason this job exists.
@@ -136,12 +232,16 @@ jobs:
         run: >-
           node .github/scripts/install-consumer.mjs
           --repo "${GITHUB_WORKSPACE}"
-          --ref "$(git rev-parse HEAD)"
+          --ref "${{ steps.release.outputs.sha }}"
           --consumer "${RUNNER_TEMP}/consumer"
           --package astro
+          --package svelte
 
       - name: Verify the installed Astro package
         run: node .github/scripts/verify-package.mjs --consumer "${RUNNER_TEMP}/consumer"
+
+      - name: Verify the installed Svelte package
+        run: node .github/scripts/verify-package.mjs --consumer "${RUNNER_TEMP}/consumer" --package @ambiqai/helia-ui-svelte
 
   security:
     name: Dependency audit
@@ -176,7 +276,7 @@ jobs:
   gate:
     name: CI gate
     if: ${{ always() }}
-    needs: [package, gallery, consumer]
+    needs: [package, gallery, svelte, consumer]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -184,9 +284,10 @@ jobs:
         env:
           PACKAGE: ${{ needs.package.result }}
           GALLERY: ${{ needs.gallery.result }}
+          SVELTE: ${{ needs.svelte.result }}
           CONSUMER: ${{ needs.consumer.result }}
         run: |
-          for result in "$PACKAGE" "$GALLERY" "$CONSUMER"; do
+          for result in "$PACKAGE" "$GALLERY" "$SVELTE" "$CONSUMER"; do
             if [ "$result" != success ]; then
               echo "A required job did not succeed: $result" >&2
               exit 1

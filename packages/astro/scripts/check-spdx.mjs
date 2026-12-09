@@ -48,7 +48,23 @@ const EXTENSIONS = ['.astro', '.css', '.mjs', '.ts', '.tsx'];
  * upstream headers stay untouched and their terms are recorded in
  * THIRD-PARTY-NOTICES.md instead. Paths are relative to the scan root.
  */
-const VENDORED = [];
+const VENDORED = [
+  /* Starlight's base styles and its Pagefind result styles, which the Svelte
+     package of this repository's workspace carries because it installs no
+     Starlight. The scan root is the workspace when these are in scope. */
+  ...[
+    'anchor-links',
+    'asides',
+    'layers',
+    'markdown',
+    'print',
+    'props',
+    'reset',
+    'starlight-tailwind-compat',
+    'util',
+  ].map((name) => `packages/svelte/src/lib/styles/starlight/${name}.css`),
+  'packages/svelte/src/lib/shell/search.css',
+];
 
 const LICENSE_ID = 'BSD-3-Clause';
 const SPDX_LINE = `SPDX-License-Identifier: ${LICENSE_ID}`;

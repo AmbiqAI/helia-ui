@@ -1,0 +1,197 @@
+{
+  "name": "@ambiqai/helia-ui-svelte",
+  "version": "0.2.0",
+  "description": "Svelte port of the HELIA design system: tokens, CSS layers, Svelte parts and components, and the gallery site",
+  "license": "BSD-3-Clause",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "types": "./dist/index.d.ts",
+  "svelte": "./dist/index.js",
+  "imports": {
+    "#lib": "./src/lib/index.ts",
+    "#lib/*": "./src/lib/*",
+    "#site/*": "./src/site/*"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js"
+    },
+    "./parts/*": {
+      "types": "./dist/parts/*.svelte.d.ts",
+      "svelte": "./dist/parts/*.svelte"
+    },
+    "./shell": {
+      "types": "./dist/shell/index.d.ts",
+      "svelte": "./dist/shell/index.js"
+    },
+    "./markdown": {
+      "types": "./dist/markdown/plugin.d.ts",
+      "default": "./dist/markdown/plugin.js"
+    },
+    "./markdown/vite": {
+      "types": "./dist/markdown/vite.d.ts",
+      "default": "./dist/markdown/vite.js"
+    },
+    "./markdown/data": {
+      "types": "./dist/markdown/data.d.ts",
+      "default": "./dist/markdown/data.js"
+    },
+    "./discoverability/vite": {
+      "types": "./dist/discoverability/vite.d.ts",
+      "default": "./dist/discoverability/vite.js"
+    },
+    "./ui/*": {
+      "types": "./dist/ui/*/index.d.ts",
+      "svelte": "./dist/ui/*/index.js"
+    },
+    "./ui/utils": {
+      "types": "./dist/ui/utils.d.ts",
+      "default": "./dist/ui/utils.js"
+    },
+    "./styles/*.css": "./dist/styles/*.css",
+    "./callout-tones": {
+      "types": "./dist/callout-tones.d.ts",
+      "default": "./dist/callout-tones.js"
+    },
+    "./chart-plot-spec": {
+      "types": "./dist/chart-plot-spec.d.ts",
+      "default": "./dist/chart-plot-spec.js"
+    },
+    "./reference-model": {
+      "types": "./dist/reference-model.d.ts",
+      "default": "./dist/reference-model.js"
+    },
+    "./ref-index-model": {
+      "types": "./dist/ref-index-model.d.ts",
+      "default": "./dist/ref-index-model.js"
+    },
+    "./rendition": {
+      "types": "./dist/rendition.d.ts",
+      "default": "./dist/rendition.js"
+    }
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "start": "vite dev",
+    "build": "vite build && pnpm run package",
+    "package": "svelte-kit sync && svelte-package --tsconfig ./tsconfig.package.json && publint",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@ambiqai/helia-ui-core": "github:AmbiqAI/helia-ui#v0.2.0&path:/packages/core",
+    "@fontsource-variable/roboto": "5.3.0",
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@mdsvex/plugin-callouts": "^0.1.1",
+    "@pagefind/default-ui": "^1.5.2",
+    "d3-array": "^3.2.5",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1",
+    "expressive-code": "^0.44.2",
+    "hast-util-to-html": "^9.0.7",
+    "mermaid-isomorphic": "^3.1.0",
+    "shiki": "^4.3.1"
+  },
+  "peerDependencies": {
+    "@lucide/svelte": "^1.85.0",
+    "@sveltejs/kit": "^3.4.1",
+    "@tanstack/table-core": "^8.21.3",
+    "bits-ui": "^2.22.0",
+    "cn": "^0.3.3",
+    "layerchart": "^2.10.0",
+    "mdsvex": "^1.2.0",
+    "pagefind": "^1.5.2",
+    "svelte": "^5.0.0",
+    "svelte-sonner": "^1.2.3",
+    "tailwind-variants": "^4.1.0",
+    "tailwindcss": "^4.3.3"
+  },
+  "peerDependenciesMeta": {
+    "echarts": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    },
+    "bits-ui": {
+      "optional": true
+    },
+    "tailwind-variants": {
+      "optional": true
+    },
+    "cn": {
+      "optional": true
+    },
+    "@lucide/svelte": {
+      "optional": true
+    },
+    "layerchart": {
+      "optional": true
+    },
+    "svelte-sonner": {
+      "optional": true
+    },
+    "@tanstack/table-core": {
+      "optional": true
+    },
+    "@sveltejs/kit": {
+      "optional": true
+    },
+    "mdsvex": {
+      "optional": true
+    },
+    "pagefind": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "~4.13.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@lucide/svelte": "^1.85.0",
+    "@playwright/test": "^1.65.2",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.4.1",
+    "@sveltejs/package": "^3.0.3",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/table-core": "^8.21.3",
+    "@types/d3-array": "^3.2.2",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
+    "@types/hast": "^3.0.5",
+    "@types/node": "^24.19.4",
+    "bits-ui": "^2.22.0",
+    "cn": "^0.3.3",
+    "layerchart": "^2.10.0",
+    "mdsvex": "^1.2.0",
+    "pagefind": "^1.5.2",
+    "playwright": "^1.65.2",
+    "publint": "^0.3.25",
+    "svelte": "^5.59.2",
+    "svelte-check": "^4.7.9",
+    "svelte-sonner": "^1.2.3",
+    "tailwind-variants": "^4.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0"
+  }
+}

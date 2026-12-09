@@ -1,0 +1,32 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
+/* Copyright (c) 2026, Ambiq */
+/*
+ * The page-level rules Starlight's Page.astro writes into every page's head
+ * (MIT, Copyright (c) 2023 Astro contributors), keyed on the attributes the
+ * shell puts on <html>.
+ */
+html:not([data-has-toc]) {
+  --sl-mobile-toc-height: 0rem;
+}
+html:not([data-has-sidebar]) {
+  --sl-content-width: 67.5rem;
+}
+/* Scroll padding, so an anchored heading is not under the nav. */
+html {
+  scroll-padding-top: calc(
+    1.5rem + var(--sl-nav-height) + var(--sl-mobile-toc-height)
+  );
+}
+main {
+  padding: var(--sl-main-pad);
+}
+@media (min-width: 50em) {
+  [data-has-sidebar] {
+    --sl-content-inline-start: var(--sl-sidebar-width);
+  }
+}
+@media (min-width: 72em) {
+  html {
+    scroll-padding-top: calc(1.5rem + var(--sl-nav-height));
+  }
+}

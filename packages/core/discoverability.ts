@@ -191,7 +191,7 @@ function readFrontmatter(source: string): {
 const FENCE = /^([ \t]{0,3})(`{3,}|~{3,})(.*)$/;
 
 /** Splits a document into fenced-code and prose runs, in source order. */
-function splitFences(body: string): { code: boolean; text: string }[] {
+export function splitFences(body: string): { code: boolean; text: string }[] {
   const lines = body.split('\n');
   const segments: { code: boolean; text: string }[] = [];
   let buffer: string[] = [];
@@ -234,7 +234,7 @@ const INLINE_CODE = /(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g;
  * than syntax, so every transform below runs with those spans held out and put
  * back afterwards.
  */
-function withoutInlineCode(
+export function withoutInlineCode(
   text: string,
   transform: (masked: string) => string,
 ): string {
@@ -1661,6 +1661,15 @@ function write(directory: string, name: string, contents: string) {
   writeFileSync(join(directory, name), contents, 'utf8');
 }
 
+/* Beside this module in source, one directory up in the compiled copy a
+   release carries for Node to load from node_modules. */
+function packagedLogo(): URL {
+  const beside = new URL('./ambiq-logo.svg', import.meta.url);
+  return existsSync(beside)
+    ? beside
+    : new URL('../ambiq-logo.svg', import.meta.url);
+}
+
 export interface DiscoverabilityBuild {
   /** The project root, for the source paths and the git history. */
   root: string;
@@ -1826,9 +1835,7 @@ export function writeDiscoverability(
   }
 
   if (resolved.ogImage) {
-    const logo =
-      options.logo ??
-      readFileSync(new URL('./ambiq-logo.svg', import.meta.url), 'utf8');
+    const logo = options.logo ?? readFileSync(packagedLogo(), 'utf8');
     for (const page of routes) {
       write(
         join(outDir, ...page.slug.split('/').filter(Boolean)),

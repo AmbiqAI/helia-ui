@@ -15,16 +15,16 @@ consumer pinning a tag like any other site.
 Since 0.2.0 the repository is a pnpm monorepo and one tag releases every package
 in `packages/` at one version.
 
-| Field             | Value                                                       |
-| ----------------- | ----------------------------------------------------------- |
-| Packages          | `@ambiqai/helia-ui-core`, `@ambiqai/helia-ui`               |
-| Version           | 0.2.0                                                       |
-| Status            | Not published. Private, consumed from the git tag `v0.2.0`. |
-| License           | BSD-3-Clause (`LICENSE`)                                    |
-| Licensing tier    | Tier 1, ADR-0005                                            |
-| Source repository | https://github.com/AmbiqAI/helia-ui                         |
-| Source path       | `packages/<name>`. Authoritative, not a mirror of anything. |
-| Source commit     | Recorded at tag time.                                       |
+| Field             | Value                                                                     |
+| ----------------- | ------------------------------------------------------------------------- |
+| Packages          | `@ambiqai/helia-ui-core`, `@ambiqai/helia-ui`, `@ambiqai/helia-ui-svelte` |
+| Version           | 0.2.0                                                                     |
+| Status            | Not published. Private, consumed from the git tag `v0.2.0`.               |
+| License           | BSD-3-Clause (`LICENSE`)                                                  |
+| Licensing tier    | Tier 1, ADR-0005                                                          |
+| Source repository | https://github.com/AmbiqAI/helia-ui                                       |
+| Source path       | `packages/<name>`. Authoritative, not a mirror of anything.               |
+| Source commit     | Recorded at tag time.                                                     |
 
 ## Releasing
 
@@ -64,9 +64,19 @@ a site's install reads, and it names the tag the packages are released under.
 same version. It refuses to run anywhere but main, refuses a version any
 package manifest does not carry or a core pin that names another tag, refuses a
 version with no notes, refuses if CI has not passed for that exact commit, and
-refuses a tag that already exists. Only then does it create the tag and a GitHub
-Release whose body is this file's section for that version. Creating the ref is
-the refusal that holds against two people pressing the button at once.
+refuses a tag that already exists. Only then does it build the release commit,
+tag it, and create a GitHub Release whose body is this file's section for that
+version. Pushing the tag is the refusal that holds against two people pressing
+the button at once.
+
+The tag does not point at the main commit CI passed but at one commit on top of
+it that belongs to no branch. `.github/scripts/release-build.mjs` adds exactly
+what an install from git needs and main does not carry: the Svelte package's
+`dist/`, which `svelte-package` writes, and core compiled to `dist/` with its
+exports pointed there, because Node refuses to strip types from a `.ts` file
+under `node_modules` and the Svelte Vite plugins load core in Node. CI's
+installable-package job builds the same commit on every pull request and installs
+both packages from it.
 
 When the dependency tree changed, regenerate `THIRD-PARTY-NOTICES.md` with
 `pnpm --filter @ambiqai/helia-ui run notices`. Validation fails on a stale file,
@@ -78,9 +88,10 @@ tag with pnpm, naming its directory:
 
 ```sh
 pnpm add "github:AmbiqAI/helia-ui#v<version>&path:/packages/astro"
+pnpm add "github:AmbiqAI/helia-ui#v<version>&path:/packages/svelte"
 ```
 
-which records
+which records, for the Astro package,
 
 ```json
 {
@@ -103,6 +114,14 @@ which records
   `github:AmbiqAI/helia-ui#v0.2.0&path:/packages/astro`. The package depends on
   core at the same tag.
 - `engines` names node only; the npm range is gone with the npm lockfiles.
+- `@ambiqai/helia-ui-svelte` (`packages/svelte`), the Svelte port, joins the
+  repository and releases with it. It installs from
+  `github:AmbiqAI/helia-ui#v0.2.0&path:/packages/svelte` and reads the token
+  sheets and models from core rather than carrying copies. Its gallery deploys
+  at `/helia-ui/svelte/` beside the Astro one, and its links moved there with
+  it.
+- A tag points at a release-only commit that carries the Svelte `dist/` and
+  core compiled for Node; main stays source only.
 
 ## What changed in 0.1.0-alpha.26
 

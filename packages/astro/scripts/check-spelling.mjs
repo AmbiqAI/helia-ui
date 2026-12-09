@@ -230,6 +230,11 @@ const GENERATED = ['THIRD-PARTY-NOTICES.md', pkg('THIRD-PARTY-NOTICES.md')];
 
 const PENDING = [];
 
+/* Starlight's own stylesheets, reproduced verbatim in the Svelte package of
+   this repository's workspace under Starlight's license: their spellings are
+   upstream's, and editing them would make them no longer the vendored files. */
+const VENDORED_DIRS = ['packages/svelte/src/lib/styles/starlight/'];
+
 /** This file is the word list, so every British form in it is deliberate. */
 const SELF = pkg('scripts/check-spelling.mjs');
 
@@ -271,7 +276,8 @@ function inCase(word) {
 const fix = process.argv.includes('--fix');
 const files = [];
 for await (const rel of walk(ROOT)) {
-  if (!SKIPPED.has(rel)) files.push(rel);
+  if (!SKIPPED.has(rel) && !VENDORED_DIRS.some((dir) => rel.startsWith(dir)))
+    files.push(rel);
 }
 files.sort();
 

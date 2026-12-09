@@ -1,0 +1,15 @@
+{
+  "name": "helia-ui-svelte-port-tools",
+  "private": true,
+  "type": "module",
+  "description": "One-time tooling that converts helia-ui's MDX pages to mdsvex documents. Kept apart so the site carries none of its dependencies.",
+  "dependencies": {
+    "@mdsvex/migrate": "0.2.1",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-mdx": "^3.1.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.0.0"
+  }
+}
