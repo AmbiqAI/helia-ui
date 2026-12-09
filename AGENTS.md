@@ -3,12 +3,12 @@
 This repository is the HELIA design system, one pnpm workspace with a package
 per renderer and a shared core:
 
-| Path              | Package                    | What it is                                                         |
-| ----------------- | -------------------------- | ------------------------------------------------------------------ |
-| `packages/core`   | `@ambiqai/helia-ui-core`   | Tokens, CSS layers, models, shell and discoverability logic        |
-| `packages/astro`  | `@ambiqai/helia-ui`        | Astro parts, the Starlight plugin, React islands, extractors       |
-| `packages/svelte` | `@ambiqai/helia-ui-svelte` | Svelte parts and components, the SvelteKit shell, the mdsvex theme |
-| `packages/parity` | `@ambiqai/helia-ui-parity` | Private: checks that the Svelte gallery matches the Astro one      |
+| Path              | Package                    | What it is                                                                            |
+| ----------------- | -------------------------- | ------------------------------------------------------------------------------------- |
+| `packages/core`   | `@ambiqai/helia-ui-core`   | Tokens, CSS layers, models, shell and discoverability logic, the reference extractors |
+| `packages/astro`  | `@ambiqai/helia-ui`        | Astro parts, the Starlight plugin, React islands, the MDX reference bins              |
+| `packages/svelte` | `@ambiqai/helia-ui-svelte` | Svelte parts and components, the SvelteKit shell, the mdsvex theme and reference bins |
+| `packages/parity` | `@ambiqai/helia-ui-parity` | Private: checks that the Svelte gallery matches the Astro one                         |
 
 Each package has its own `AGENTS.md` for what is particular to it. Read the
 one for the package you are changing as well as this file.

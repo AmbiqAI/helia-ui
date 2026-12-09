@@ -21,12 +21,21 @@ or the difference gets an allowlist entry with its reason.
 | `src/lib/discoverability/` | The Vite plugin around core's discoverability writer          |
 | `src/lib/styles/`, `*.ts`  | Re-exports of core under the package's own paths              |
 | `src/content/docs/`        | The gallery's pages, as mdsvex documents                      |
+| `scripts/reference/`       | The mdsvex reference dialect and the `helia-ui-svelte-*` bins |
 | `src/routes/`, `src/site/` | The gallery's route and its helpers; they never ship          |
 | `templates/`               | Starting points a new product site or demo app is copied from |
 
 `src/lib` is the package. `pnpm run package` writes it to `dist/` with
-`svelte-package` and checks the result with `publint`; `files` ships only
-`dist/`. Main never carries `dist/`: a release tag does.
+`svelte-package` and checks the result with `publint`; `files` ships `dist/`
+and the reference bins. Main never carries `dist/`: a release tag does.
+
+The bins in `scripts/reference/` are JavaScript, not TypeScript and not part of
+`dist/`: a site runs them from node_modules under plain Node. Everything but
+the page syntax is core's (`reference/`), shared with the Astro package's MDX
+bins. `predev` and `prebuild` run `scripts/reference/samples.mjs`, which
+writes the gallery's sample references under `api-samples/` from core's
+extractor fixtures; the output is not committed, because every link in it
+carries the base path.
 
 ## Environment
 

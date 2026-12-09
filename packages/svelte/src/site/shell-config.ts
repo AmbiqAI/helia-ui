@@ -108,6 +108,17 @@ export const shellConfig: ShellConfig = {
       ],
     },
     {
+      /* Written before dev and build by scripts/reference/samples.mjs. */
+      label: 'Sample API references',
+      collapsed: true,
+      items: [
+        link('Python', 'api-samples/python/helia_sample'),
+        link('C', 'api-samples/c/helia-sample'),
+        link('C++', 'api-samples/cpp/helia-runtime'),
+        link('TypeScript', 'api-samples/typescript/ambiqai-helia-sample'),
+      ],
+    },
+    {
       label: 'Svelte parts',
       items: [
         link('Primitives', 'primitives'),

@@ -1,6 +1,6 @@
 ---
 title: Python API reference
-description: Generating an mdsvex API reference from a Python package with helia-ui-pyref, the replacement for mkdocstrings.
+description: Generating an mdsvex API reference from a Python package with helia-ui-svelte-pyref, the replacement for mkdocstrings.
 ---
 
 <script>
@@ -9,7 +9,7 @@ description: Generating an mdsvex API reference from a Python package with helia
 </script>
 
 MkDocs product sites build their API reference with `mkdocstrings`, which has
-no mdsvex equivalent. `helia-ui-pyref` is the replacement, and it runs in two
+no mdsvex equivalent. `helia-ui-svelte-pyref` is the replacement, and it runs in two
 steps. An extractor maps a [griffe](https://mkdocstrings.github.io/griffe/) JSON
 dump onto the reference model; a renderer turns that model into mdsvex pages that
 compose the package's `RefSymbol`, `RefParams`, `RefSection` and `RefMembers`
@@ -17,7 +17,7 @@ parts, into the JSON the model is, and into the two text artifacts an agent
 reads instead of the pages.
 
 The split is what keeps four languages looking like one reference. Only
-`scripts/lib/pyref-extract.mjs` knows Python. A C, C++ or TypeScript extractor
+core's `reference/pyref-extract.js` knows Python. A C, C++ or TypeScript extractor
 produces the same model and gets the same pages without touching the renderer.
 
 The generator never imports the package it documents. griffe loads by AST, so a
@@ -43,10 +43,10 @@ than reaching the parts.
 
 ## Running it
 
-<Callout tone="note" title="Still being ported">
-  The generator lives in helia-ui's repository, where it writes Starlight MDX.
-  The Svelte renderer will write the mdsvex pages this section describes; the
-  extractor and the model do not change.
+<Callout tone="note" title="See it generated">
+  The [Python sample](/helia-ui/svelte/api-samples/python/helia_sample/) in this gallery is this generator's output
+  for one of core's extractor fixtures, written before every build by the same
+  command line the bin runs.
 </Callout>
 
 ```sh
@@ -54,12 +54,12 @@ than reaching the parts.
 griffe dump helia_aot --docstyle google -f > griffe.json
 
 # In the docs site:
-npx helia-ui-pyref \
+npx helia-ui-svelte-pyref \
   --input ../griffe.json \
   --out src/content/docs/reference/api \
-  --public public \
+  --public static \
   --base /helia-aot/ \
-  --sidebar src/generated/api-sidebar.json
+  --sidebar src/site/api-sidebar.json
 ```
 
 Pages land at `<out>/<module path>/index.md`, so `helia_aot.air.model` becomes
@@ -209,7 +209,7 @@ drift and naming every file that is stale, missing or orphaned.
 
 ```yaml
 - run: uv run griffe dump helia_aot --docstyle google -f > griffe.json
-- run: npx helia-ui-pyref --input griffe.json --out docs/src/content/docs/reference/api --public docs/public --base /helia-aot/ --check
+- run: npx helia-ui-svelte-pyref --input griffe.json --out docs/src/content/docs/reference/api --public docs/static --base /helia-aot/ --check
 ```
 
 Put it in the same workflow that builds the docs. A docstring edited without
@@ -227,9 +227,9 @@ every run.
 literate-nav summary. Spread it into the `sidebar` of the site's shell config:
 
 ```ts
-// src/lib/shell-config.ts
+// src/site/shell-config.ts
 import type { ShellConfig } from '@ambiqai/helia-ui-svelte/shell';
-import apiSidebar from '../generated/api-sidebar.json';
+import apiSidebar from './api-sidebar.json';
 
 export const shellConfig: ShellConfig = {
   // ...

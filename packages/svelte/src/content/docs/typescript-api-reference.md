@@ -1,15 +1,16 @@
 ---
 title: TypeScript API reference
-description: Generating an mdsvex API reference from a TypeDoc JSON dump with helia-ui-tsref, beside the Python and C ones.
+description: Generating an mdsvex API reference from a TypeDoc JSON dump with helia-ui-svelte-tsref, beside the Python and C ones.
 ---
 
 <script>
+  import Callout from '#lib/parts/Callout.svelte';
   import DataTable from '#lib/parts/DataTable.svelte';
 </script>
 
 TypeScript projects document their exports with
 [TypeDoc](https://typedoc.org/), which generates its own HTML and has no
-mdsvex equivalent. `helia-ui-tsref` is the replacement, and it is the third
+mdsvex equivalent. `helia-ui-svelte-tsref` is the replacement, and it is the third
 of the same generator. An extractor maps TypeDoc's JSON onto the reference
 model; the same renderer the Python and C references go through turns that
 model into mdsvex pages that compose the package's `RefSymbol`, `RefParams`,
@@ -17,7 +18,7 @@ model into mdsvex pages that compose the package's `RefSymbol`, `RefParams`,
 two text artifacts an agent reads instead of the pages.
 
 That shared renderer is the whole point. Only
-`scripts/lib/tsref-extract.mjs` knows TypeScript. A TypeScript reference, a C
+core's `reference/tsref-extract.js` knows TypeScript. A TypeScript reference, a C
 reference and a Python reference are the same pages with different content,
 not three designs that drift.
 
@@ -39,6 +40,12 @@ uses for a name given to a shape, in every language it covers.
 
 ## Running it
 
+<Callout tone="note" title="See it generated">
+  The [TypeScript sample](/helia-ui/svelte/api-samples/typescript/ambiqai-helia-sample/) in this gallery is this generator's output
+  for one of core's extractor fixtures, written before every build by the same
+  command line the bin runs.
+</Callout>
+
 TypeDoc produces the input, in the TypeScript repository. The generator never
 runs the compiler itself, so a site build needs no toolchain.
 
@@ -47,12 +54,12 @@ runs the compiler itself, so a site build needs no toolchain.
 npx typedoc --json build/api.json --entryPoints src/index.ts
 
 # In the docs site:
-npx helia-ui-tsref \
+npx helia-ui-svelte-tsref \
   --json ../build/api.json \
   --out src/content/docs/reference/api \
-  --public public \
+  --public static \
   --base /helia-sdk/ \
-  --sidebar src/generated/api-sidebar.json
+  --sidebar src/site/api-sidebar.json
 ```
 
 One entry point puts every symbol on the package's own page. Several entry
@@ -225,7 +232,7 @@ exiting 1 on drift and naming every file that is stale, missing or orphaned.
 
 ```yaml
 - run: npx typedoc --json build/api.json
-- run: npx helia-ui-tsref --json build/api.json --out docs/src/content/docs/reference/api --public docs/public --base /helia-sdk/ --check
+- run: npx helia-ui-svelte-tsref --json build/api.json --out docs/src/content/docs/reference/api --public docs/static --base /helia-sdk/ --check
 ```
 
 Put it in the same workflow that builds the docs. A comment edited without

@@ -8,8 +8,14 @@
   "engines": {
     "node": ">=24"
   },
+  "bin": {
+    "helia-ui-svelte-pyref": "./scripts/reference/pyref.js",
+    "helia-ui-svelte-doxyref": "./scripts/reference/doxyref.js",
+    "helia-ui-svelte-tsref": "./scripts/reference/tsref.js"
+  },
   "files": [
     "dist",
+    "scripts/reference/*.js",
     "!dist/**/*.test.*",
     "!dist/**/*.spec.*",
     "LICENSE",
@@ -89,8 +95,11 @@
     }
   },
   "scripts": {
+    "predev": "node scripts/reference/samples.mjs",
     "dev": "vite dev",
+    "prestart": "node scripts/reference/samples.mjs",
     "start": "vite dev",
+    "prebuild": "node scripts/reference/samples.mjs",
     "build": "vite build && pnpm run package",
     "package": "svelte-kit sync && svelte-package --tsconfig ./tsconfig.package.json && publint",
     "preview": "vite preview",

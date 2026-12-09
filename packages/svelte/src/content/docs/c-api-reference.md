@@ -1,22 +1,23 @@
 ---
 title: C and C++ API reference
-description: Generating an mdsvex API reference from a Doxygen XML dump with helia-ui-doxyref, beside the Python one.
+description: Generating an mdsvex API reference from a Doxygen XML dump with helia-ui-svelte-doxyref, beside the Python one.
 ---
 
 <script>
+  import Callout from '#lib/parts/Callout.svelte';
   import DataTable from '#lib/parts/DataTable.svelte';
 </script>
 
 C and C++ projects document their headers with [Doxygen](https://www.doxygen.nl/),
 which generates its own HTML and has no mdsvex equivalent.
-`helia-ui-doxyref` is the replacement, and it is the Python generator's twin.
+`helia-ui-svelte-doxyref` is the replacement, and it is the Python generator's twin.
 An extractor maps Doxygen's XML onto the reference model; the same renderer the
 Python reference goes through turns that model into mdsvex pages that compose the
 package's `RefSymbol`, `RefParams`, `RefSection` and `RefMembers` parts, into
 the JSON the model is, and into the two text artifacts an agent reads instead
 of the pages.
 
-That shared renderer is the whole point. Only `scripts/lib/doxyref-extract.mjs`
+That shared renderer is the whole point. Only core's `reference/doxyref-extract.js`
 knows C. A C reference and a Python reference are the same pages with different
 content, not two designs that drift.
 
@@ -59,17 +60,23 @@ the project's call: the generator publishes what Doxygen emitted.
 
 ## Running it
 
+<Callout tone="note" title="See it generated">
+  The [C sample](/helia-ui/svelte/api-samples/c/helia-sample/) and its [C++ twin](/helia-ui/svelte/api-samples/cpp/helia-runtime/) in this gallery are this generator's output
+  for one of core's extractor fixtures, written before every build by the same
+  command line the bin runs.
+</Callout>
+
 ```sh
 # In the C repository:
 doxygen Doxyfile
 
 # In the docs site:
-npx helia-ui-doxyref \
+npx helia-ui-svelte-doxyref \
   --xml ../build/xml \
   --out src/content/docs/reference/api \
-  --public public \
+  --public static \
   --base /helia-sdk/ \
-  --sidebar src/generated/api-sidebar.json
+  --sidebar src/site/api-sidebar.json
 ```
 
 <DataTable
@@ -225,7 +232,7 @@ exiting 1 on drift and naming every file that is stale, missing or orphaned.
 
 ```yaml
 - run: doxygen Doxyfile
-- run: npx helia-ui-doxyref --xml build/xml --out docs/src/content/docs/reference/api --public docs/public --base /helia-sdk/ --check
+- run: npx helia-ui-svelte-doxyref --xml build/xml --out docs/src/content/docs/reference/api --public docs/static --base /helia-sdk/ --check
 ```
 
 Put it in the same workflow that builds the docs. A comment edited without

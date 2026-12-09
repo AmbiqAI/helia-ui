@@ -125,6 +125,13 @@ which records, for the Astro package,
   it.
 - A tag points at a release-only commit that carries the Svelte `dist/`; main
   stays source only. Core installs from the tag as it is on main.
+- The reference extractors, the shared renderer and their command line move
+  into core (`reference/`). `helia-ui-pyref`, `helia-ui-doxyref` and
+  `helia-ui-tsref` keep their flags and write the same MDX, byte for byte.
+- `helia-ui-svelte-pyref`, `helia-ui-svelte-doxyref` and
+  `helia-ui-svelte-tsref` write the same reference as mdsvex pages composing
+  the Svelte `Ref*` parts, with the same routes and artifacts, and a
+  `--sidebar` fragment in the Svelte shell's `{ label, href }` links.
 
 ## What changed in 0.1.0-alpha.26
 

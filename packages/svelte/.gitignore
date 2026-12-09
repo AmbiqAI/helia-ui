@@ -24,3 +24,7 @@ vite.config.ts.timestamp-*
 
 # npm pack output, installed by templates/
 /*.tgz
+
+# The gallery's sample API references, generated before dev and build
+/src/content/docs/api-samples/
+/static/api-samples/
