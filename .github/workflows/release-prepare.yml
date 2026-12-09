@@ -1,6 +1,7 @@
 # Stage one of two. This one is reviewable and reversible: it writes the version
-# into the manifest, both lockfiles and the release manifest's facts table, and
-# opens a pull request. It never creates a tag, because a tag is immutable and
+# into every package manifest, points each package's core pin at the tag the
+# version will be cut as, regenerates the lockfile, updates the release
+# manifest's facts table, and opens a pull request. It never creates a tag, because a tag is immutable and
 # nothing immutable should come out of a job whose diff nobody has read.
 #
 # The release notes themselves are written by hand before this runs. The job
@@ -69,23 +70,22 @@ jobs:
             exit 1
           fi
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            docs/package-lock.json
-
-      - name: Use the pinned npm
-        run: npm install --global npm@11.19.0
+          cache: pnpm
 
       - name: Install dependencies
-        run: npm ci --ignore-scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
-      - name: Set the version
-        run: npm version "${VERSION}" --no-git-tag-version
+      # Lockstep: one version for every package and one tag for all of them,
+      # with each package's core dependency pinned to that tag.
+      - name: Set the version and the core pin
+        run: node .github/scripts/set-version.mjs "${VERSION}"
 
       - name: Record the version in the release manifest
         run: |
@@ -94,24 +94,19 @@ jobs:
           sed -i -E "s#^\| Status( +)\| [^|]*\|#| Status\1| Not published. Private, consumed from the git tag \`v${VERSION}\`. |#" RELEASE.md
           grep -F "${VERSION}" RELEASE.md | head -2
 
-      # docs/ pins the package as `file:..`, so its lockfile carries the version
-      # too and goes stale on a bump the package alone would not notice.
-      - name: Regenerate both lockfiles
-        run: |
-          set -euo pipefail
-          npm install --package-lock-only --ignore-scripts
-          npm install --package-lock-only --ignore-scripts --prefix docs
+      # The workspace overrides core to the local link, so the new pin changes
+      # no resolution; the lockfile records the manifests' specifiers, though,
+      # and goes stale on the bump.
+      - name: Regenerate the lockfile
+        run: pnpm install --lockfile-only --ignore-scripts
 
       - name: Reformat what was edited
-        run: npx prettier --write package.json RELEASE.md
+        run: pnpm exec prettier --write packages/*/package.json RELEASE.md
 
       # A regenerated lockfile counts only once it has been proven installable
-      # from scratch. Both trees, separately, because they are separate projects.
-      - name: Prove both lockfiles install
-        run: |
-          set -euo pipefail
-          npm ci --ignore-scripts
-          npm ci --ignore-scripts --prefix docs
+      # from scratch.
+      - name: Prove the lockfile installs
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Commit the bump on a branch
         env:
@@ -122,7 +117,7 @@ jobs:
         run: |
           set -euo pipefail
           git switch -c "release/v${VERSION}"
-          git add package.json package-lock.json docs/package-lock.json RELEASE.md
+          git add packages/*/package.json pnpm-lock.yaml RELEASE.md
           git commit -m "chore: prepare helia-ui ${VERSION}"
           git push --set-upstream origin "release/v${VERSION}"
 
@@ -134,7 +129,7 @@ jobs:
             --head "release/v${VERSION}" \
             --title "chore: prepare helia-ui ${VERSION}" \
             --body "$(printf '%s\n' \
-              "Version, both lockfiles and the release manifest's facts table set to ${VERSION}." \
+              "Every package, the core pins, the lockfile and the release manifest's facts table set to ${VERSION}." \
               "" \
               "The notes for this version are the \`What changed in ${VERSION}\` section of RELEASE.md, already on main." \
               "" \

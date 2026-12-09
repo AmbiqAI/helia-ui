@@ -1,8 +1,8 @@
-# Release manifest: @ambiqai/helia-ui
+# Release manifest: helia-ui
 
 ADR-0005 requires "a release manifest carrying license and provenance, per demo
 policy" but does not prescribe a filename or format, so this file records the
-required facts in the package root next to LICENSE and NOTICE. It is also the
+required facts at the repository root next to LICENSE and NOTICE. It is also the
 release process of record, and the notes a release is cut from are the sections
 below.
 
@@ -12,16 +12,19 @@ is retired and tags are no longer made by hand from another tree. Changes land
 here, CI runs here, tags are cut here, and the Dev Hub is now an ordinary
 consumer pinning a tag like any other site.
 
-| Field             | Value                                                                |
-| ----------------- | -------------------------------------------------------------------- |
-| Package           | `@ambiqai/helia-ui`                                                  |
-| Version           | 0.1.0-alpha.26                                                       |
-| Status            | Not published. Private, consumed from the git tag `v0.1.0-alpha.26`. |
-| License           | BSD-3-Clause (`LICENSE`)                                             |
-| Licensing tier    | Tier 1, ADR-0005                                                     |
-| Source repository | https://github.com/AmbiqAI/helia-ui                                  |
-| Source path       | Repository root. Authoritative, not a mirror of anything.            |
-| Source commit     | Recorded at tag time.                                                |
+Since 0.2.0 the repository is a pnpm monorepo and one tag releases every package
+in `packages/` at one version.
+
+| Field             | Value                                                                     |
+| ----------------- | ------------------------------------------------------------------------- |
+| Packages          | `@ambiqai/helia-ui-core`, `@ambiqai/helia-ui`, `@ambiqai/helia-ui-svelte` |
+| Version           | 0.2.0                                                                     |
+| Status            | Not published. Private, consumed from the git tag `v0.2.0`.               |
+| License           | BSD-3-Clause (`LICENSE`)                                                  |
+| Licensing tier    | Tier 1, ADR-0005                                                          |
+| Source repository | https://github.com/AmbiqAI/helia-ui                                       |
+| Source path       | `packages/<name>`. Authoritative, not a mirror of anything.               |
+| Source commit     | Recorded at tag time.                                                     |
 
 ## Releasing
 
@@ -33,47 +36,102 @@ being released lands on main through an ordinary pull request, like any other
 change. Both release stages refuse a version this file has no section for.
 
 **Prepare release** takes the version, without the leading `v`. It writes the
-version into `package.json`, regenerates both lockfiles and the facts table
-above, and opens a pull request. It creates no tag: the bump is reviewed like
-any other diff, and nothing immutable comes out of a job before someone has read
-it. It refuses a malformed version, a version already tagged, and a version with
-no notes.
+version into every `packages/*/package.json` with
+`.github/scripts/set-version.mjs`, which also points each package's core
+dependency at the tag the version will be cut as, then regenerates the lockfile
+and the facts table above and opens a pull request. It creates no tag: the bump
+is reviewed like any other diff, and nothing immutable comes out of a job before
+someone has read it. It refuses a malformed version, a version already tagged,
+and a version with no notes.
 
-Lockfiles regenerate in place here, because this package is not a workspace of
-anything:
+The lockfile regenerates in place at the root:
 
 ```sh
-npm install --package-lock-only --ignore-scripts
-npm install --package-lock-only --ignore-scripts --prefix docs
+pnpm install --lockfile-only --ignore-scripts
 ```
 
 A regenerated lockfile counts only once it has been proven installable from
-scratch, `npm ci --ignore-scripts` in the package and `npm ci --ignore-scripts
---prefix docs` in the gallery, and that proof happens before the bump pull
-request is opened, not after it merges. `docs/` has its own lockfile and pins
-the package as `file:..`, so a version bump moves it too. Never hand-edit
-either file.
+scratch, `pnpm install --frozen-lockfile --ignore-scripts`, and that proof
+happens before the bump pull request is opened, not after it merges. Never
+hand-edit it.
+
+Inside the repository the core pin does not resolve to the tag: the `overrides`
+in `pnpm-workspace.yaml` link every package to the core beside it, so the
+packages are always tested against the core in the same commit. The pin is what
+a site's install reads, and it names the tag the packages are released under.
 
 **Publish release** runs after that pull request merges, from main, with the
-same version. It refuses to run anywhere but main, refuses a version main's
-manifest does not carry, refuses a version with no notes, refuses if CI has not
-passed for that exact commit, and refuses a tag that already exists. Only then
-does it create the tag and a GitHub Release whose body is this file's section
-for that version. Creating the ref through the API is the refusal that holds
-against two people pressing the button at once.
+same version. It refuses to run anywhere but main, refuses a version any
+package manifest does not carry or a core pin that names another tag, refuses a
+version with no notes, refuses if CI has not passed for that exact commit, and
+refuses a tag that already exists. Only then does it build the release commit,
+tag it, and create a GitHub Release whose body is this file's section for that
+version. Pushing the tag is the refusal that holds against two people pressing
+the button at once.
+
+The tag does not point at the main commit CI passed but at one commit on top of
+it that belongs to no branch. `.github/scripts/release-build.mjs` adds exactly
+what an install from git needs and main does not carry: the Svelte package's
+`dist/`, which `svelte-package` writes, with the `prepare` script a git install
+would otherwise run. Core needs no build: Node refuses to strip types from a
+`.ts` file under `node_modules`, so the core modules a site's Vite config loads
+(discoverability and renditions) are JavaScript with JSDoc types on main, and
+everything else in core is compiled by the site's own build. CI's
+installable-package job builds the same commit on every pull request, installs
+both packages from it with scripts on, and imports each entry point a site's
+config loads with plain Node.
 
 When the dependency tree changed, regenerate `THIRD-PARTY-NOTICES.md` with
-`npm run notices` from the environment the release is cut in. `npm run validate`
-fails on a stale file, so this is a gate rather than a reminder.
+`pnpm --filter @ambiqai/helia-ui run notices`. Validation fails on a stale file,
+so this is a gate rather than a reminder.
 
 A tag is immutable. A release that went out wrong is superseded by the next
-version, never fixed by moving `v<version>`. Consumers pin the tag:
+version, never fixed by moving `v<version>`. Sites install a package from the
+tag with pnpm, naming its directory:
+
+```sh
+pnpm add "github:AmbiqAI/helia-ui#v<version>&path:/packages/astro"
+pnpm add "github:AmbiqAI/helia-ui#v<version>&path:/packages/svelte"
+```
+
+which records, for the Astro package,
 
 ```json
 {
-  "dependencies": { "@ambiqai/helia-ui": "github:AmbiqAI/helia-ui#v<version>" }
+  "dependencies": {
+    "@ambiqai/helia-ui": "github:AmbiqAI/helia-ui#v<version>&path:/packages/astro"
+  }
 }
 ```
+
+## What changed in 0.2.0
+
+- The repository is a pnpm workspace. `@ambiqai/helia-ui` moves to
+  `packages/astro` and keeps its name and every import path it had.
+- `@ambiqai/helia-ui-core` (`packages/core`) holds the token sheets, the
+  callout, rendition, reference and chart models, the header and section logic
+  and the framework-free part of discoverability. The top-level paths of
+  `@ambiqai/helia-ui` (`tokens.css`, `rendition`, `chart-plot-spec` and the
+  rest) re-export it.
+- Sites install with pnpm from the tag and the package directory,
+  `github:AmbiqAI/helia-ui#v0.2.0&path:/packages/astro`. The package depends on
+  core at the same tag.
+- `engines` names node only; the npm range is gone with the npm lockfiles.
+- `@ambiqai/helia-ui-svelte` (`packages/svelte`), the Svelte port, joins the
+  repository and releases with it. It installs from
+  `github:AmbiqAI/helia-ui#v0.2.0&path:/packages/svelte` and reads the token
+  sheets and models from core rather than carrying copies. Its gallery deploys
+  at `/helia-ui/svelte/` beside the Astro one, and its links moved there with
+  it.
+- A tag points at a release-only commit that carries the Svelte `dist/`; main
+  stays source only. Core installs from the tag as it is on main.
+- The reference extractors, the shared renderer and their command line move
+  into core (`reference/`). `helia-ui-pyref`, `helia-ui-doxyref` and
+  `helia-ui-tsref` keep their flags and write the same MDX, byte for byte.
+- `helia-ui-svelte-pyref`, `helia-ui-svelte-doxyref` and
+  `helia-ui-svelte-tsref` write the same reference as mdsvex pages composing
+  the Svelte `Ref*` parts, with the same routes and artifacts, and a
+  `--sidebar` fragment in the Svelte shell's `{ label, href }` links.
 
 ## What changed in 0.1.0-alpha.26
 
@@ -842,7 +900,6 @@ provenance differs from the source.
 
 `THIRD-PARTY-NOTICES.md` records the runtime dependency tree with license
 identifiers and texts, and the evidence each identifier was read from. It is
-generated by `scripts/third-party-notices.mjs` v1.0.0 and verified in CI by
-`npm run check:notices`. It is generated from this package's own
-`package-lock.json`, which is the tree the package installs, so it is
-regenerated from the package root rather than from a workspace that vendors it.
+generated by `packages/astro/scripts/third-party-notices.mjs` v1.0.0 and
+verified in CI by `check:notices`. It is generated from the package's installed
+dependency tree, which is the tree a site installs with it.

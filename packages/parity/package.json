@@ -1,0 +1,36 @@
+{
+  "name": "@ambiqai/helia-ui-parity",
+  "version": "0.2.0",
+  "description": "Checks that the Svelte gallery and parts match the Astro and React ones",
+  "license": "BSD-3-Clause",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test:e2e": "playwright test --project astro --project svelte",
+    "test:e2e:astro": "PARITY_SERVE=astro playwright test --project astro",
+    "test:e2e:svelte": "PARITY_SERVE=svelte playwright test --project svelte",
+    "parity": "node scripts/parity.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "~4.13.0",
+    "@playwright/test": "^1.65.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/node": "^24.19.4",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "astro": "7.3.5",
+    "parse5": "^8.1.1",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "svelte": "^5.60.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

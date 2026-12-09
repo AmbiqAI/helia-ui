@@ -28,3 +28,7 @@ test-results/
 # Local tooling
 *.tsbuildinfo
 SCREENSHOTS/
+
+# Svelte
+.svelte-kit/
+build/

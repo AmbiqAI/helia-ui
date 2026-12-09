@@ -1,7 +1,7 @@
 # Stage two of two, and the only workflow in this repository that may write a
-# tag. It produces nothing new: the version is already on main, reviewed, and
-# already green. All this does is make that commit addressable forever, which is
-# what a consumer pins.
+# tag. One `v<version>` tag releases every package in packages/ together. The
+# source is already on main, reviewed, and already green; this makes it
+# addressable forever, which is what a consumer pins.
 #
 # Every gate is a refusal rather than a fixup. Run it from main, with the
 # version main already carries, once and only once.
@@ -55,10 +55,16 @@ jobs:
       - name: Refuse a version main does not carry
         run: |
           set -euo pipefail
-          manifest="$(node --print 'require("./package.json").version')"
-          if [ "${manifest}" != "${VERSION}" ]; then
-            echo "main is at ${manifest}; you asked to tag ${VERSION}." >&2
-            echo "Merge the bump pull request for ${VERSION} first." >&2
+          for manifest in packages/*/package.json; do
+            version="$(node --print "require('./${manifest}').version")"
+            if [ "${version}" != "${VERSION}" ]; then
+              echo "${manifest} is at ${version}; you asked to tag ${VERSION}." >&2
+              echo "Merge the bump pull request for ${VERSION} first." >&2
+              exit 1
+            fi
+          done
+          if ! grep -rqF "github:AmbiqAI/helia-ui#v${VERSION}&path:/packages/core" packages/*/package.json; then
+            echo "No package pins core to v${VERSION}; the bump pull request sets it." >&2
             exit 1
           fi
           if ! grep -Fxq "## What changed in ${VERSION}" RELEASE.md; then
@@ -98,7 +104,7 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
 
-    # Publication needs repository contents only.
+    # Publication needs repository contents only: the release commit and its tag.
     permissions:
       contents: write
 
@@ -126,16 +132,45 @@ jobs:
             exit 1
           fi
 
-      # The ref API refuses an existing ref with a 422, which is the refusal
-      # that matters: it is atomic, so two runs cannot both believe they are
-      # first.
-      - name: Create the tag
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Main carries source only. A site installs the Svelte package from its
+      # dist/, so the tag points at one commit on top of the verified one that
+      # adds exactly that build output.
+      - name: Build the release commit
+        id: release
+        env:
+          GIT_AUTHOR_NAME: ${{ github.actor }}
+          GIT_AUTHOR_EMAIL: ${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com
+          GIT_COMMITTER_NAME: ${{ github.actor }}
+          GIT_COMMITTER_EMAIL: ${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com
         run: |
           set -euo pipefail
-          gh api "repos/${GITHUB_REPOSITORY}/git/refs" \
-            --method POST \
-            --field "ref=refs/tags/v${VERSION}" \
-            --field "sha=${SHA}"
+          node .github/scripts/release-build.mjs
+          git add packages/svelte/package.json
+          git add -f packages/svelte/dist
+          git commit --quiet -m "build: release artifacts for v${VERSION}"
+          echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
+
+      # A push of a tag that exists is refused without --force, and the server
+      # applies it atomically, so two runs cannot both believe they are first.
+      # The release commit travels with it and belongs to no branch.
+      - name: Create the tag
+        env:
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git push origin "${RELEASE_SHA}:refs/tags/v${VERSION}"
 
       - name: Create the GitHub release
         run: |
@@ -148,4 +183,9 @@ jobs:
             --title "helia-ui ${VERSION}" \
             --notes-file "${RUNNER_TEMP}/notes.md" \
             ${prerelease}
-          echo "Consumers pin this tag: \"@ambiqai/helia-ui\": \"github:AmbiqAI/helia-ui#v${VERSION}\"" >>"${GITHUB_STEP_SUMMARY}"
+          {
+            echo "Sites install packages from this tag with pnpm:"
+            echo ""
+            echo "    pnpm add \"github:AmbiqAI/helia-ui#v${VERSION}&path:/packages/astro\""
+            echo "    pnpm add \"github:AmbiqAI/helia-ui#v${VERSION}&path:/packages/svelte\""
+          } >>"${GITHUB_STEP_SUMMARY}"

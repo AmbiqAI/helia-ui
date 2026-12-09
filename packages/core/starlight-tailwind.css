@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
+/* Copyright (c) 2026, Ambiq */
+/*
+ * The shared body of a documentation site's Tailwind v4 entry, for the
+ * framework entry that brings the Starlight compat layer in front of it:
+ * `@ambiqai/helia-ui/starlight-tailwind.css` imports `@astrojs/starlight-tailwind`
+ * first, the Svelte package imports its vendored copy of the same rules.
+ *
+ * The compat layer has to come first, not after: it sets the Starlight `--sl-*`
+ * variables from Tailwind's theme, and the `@theme` blocks in ./tailwind.css
+ * restate the gray ramp and the font stacks so that round trip lands where it
+ * started. Reversing the order would let the compat package's own gray ramp
+ * win instead.
+ *
+ * The layer order is declared here as well as in ./tailwind.css and in each
+ * entry. Repeating an order already established is a no-op, and an entry has
+ * to state it before the compat rules arrive or they would establish their own.
+ */
+
+@layer base, starlight, theme, components, utilities;
+
+@import './tailwind.css';

@@ -1,0 +1,16 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
+/* Copyright (c) 2026, Ambiq */
+/*
+ * Tailwind v4 entry for a Starlight site: the Starlight compat package, then
+ * the shared body in core (see there for why the order matters). A site that
+ * is not Starlight imports ./tailwind.css directly and installs no compat
+ * package.
+ *
+ * The layer order has to be stated before the compat package's rules arrive or
+ * they would establish their own.
+ */
+
+@layer base, starlight, theme, components, utilities;
+
+@import '@astrojs/starlight-tailwind';
+@import '@ambiqai/helia-ui-core/starlight-tailwind.css';
