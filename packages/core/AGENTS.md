@@ -15,6 +15,7 @@ this file covers what is particular to core.
 | `chart-plot-spec.ts`                              | The chart contract both renderers draw from                   |
 | `header-hub.ts`, `header-title.ts`, `sections.ts` | Shell header and section logic                                |
 | `discoverability.js`, `discoverability-head.js`   | Markdown renditions, `llms.txt`, sitemap, RSS, JSON-LD        |
+| `reference/`                                      | The reference extractors, renderer and generator command line |
 | `*.d.ts`                                          | Generated from the JSDoc of the `.js` modules beside them     |
 | `ambiq-logo.svg`                                  | The logo the discoverability writer puts in Open Graph images |
 
@@ -30,6 +31,14 @@ Node will not strip types from a `.ts` file under `node_modules`. Keep them
 JavaScript, and keep anything they import JavaScript too; CI's consumer job
 imports the config-time entry points with plain Node to catch a slip.
 
+`reference/` is JavaScript for the same reason: the generator bins of both
+renderer packages load it from node_modules. CI's consumer job runs each bin
+from an installed copy. It came over from the Astro package untyped, so it is
+outside the `checkJs` typecheck; give a module JSDoc types before adding it
+there. A dialect (`PageDialect` in `reference/render.js`) is all a renderer
+package supplies: the page extension, how a page imports the `Ref*` parts,
+and what prose escapes. Nothing in `reference/` imports a framework.
+
 `pnpm --filter @ambiqai/helia-ui-core run typecheck` checks the TypeScript
 and the JSDoc (`checkJs`), and fails if a committed `.d.ts` no longer matches
 its module; `run declarations` rewrites them. Write imports between core's own
@@ -38,9 +47,10 @@ files with the extension the file has.
 ## Running things
 
 `pnpm --filter @ambiqai/helia-ui-core test` runs core's own unit suite in
-`tests/`. The Astro and Svelte suites and both galleries exercise it too, so
-after a change run the root commands in the root `AGENTS.md`, not only this
-package's.
+`tests/`, the extraction cases for every generator among it, over the
+fixtures in `tests/fixtures/`. The Astro and Svelte suites and both galleries
+exercise it too, so after a change run the root commands in the root
+`AGENTS.md`, not only this package's.
 
 ## Releasing
 

@@ -17,7 +17,7 @@ re-exported here under the paths sites already import.
 | `astro/`, `starlight/` | Astro parts and the Starlight theme plugin                    |
 | `react/`               | shadcn-derived components, the `/react` export                |
 | `*.css`, `*.ts`        | Mostly one-line re-exports of core under this package's paths |
-| `scripts/`             | The reference extractors, the checks, the unit tests          |
+| `scripts/`             | The reference bins, the checks, the unit tests                |
 | `docs/`                | The gallery site, a workspace package of its own              |
 | `templates/`           | Starting points a new product site is copied from             |
 
@@ -49,7 +49,13 @@ When the dependency tree changes, regenerate `THIRD-PARTY-NOTICES.md` with
   prop or class that produces it, and a gallery spec in
   `packages/parity/tests/gallery/suites/` if it has behavior. The specs are
   written once and run against the Svelte gallery too.
-- Extractor changes come with a case in the matching `scripts/*.test.mjs`.
+- The extractors, the shared renderer and their command line are core's
+  (`packages/core/reference/`); this package's bins name the MDX dialect. An
+  extraction change comes with a case in core's `tests/*-extract.test.mjs`. A
+  rendering change comes with a case in `scripts/*-render.test.mjs` here and
+  in the Svelte package's `src/unit/reference/`, since both write pages from
+  it, and must leave this package's MDX byte-identical unless the change is
+  meant to.
 - Never a colored brim or side rule on a card or panel. It has been rejected
   twice.
 

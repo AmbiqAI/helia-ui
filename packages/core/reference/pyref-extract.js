@@ -11,7 +11,7 @@
  * Everything that knows about Python stops at this file. It reads the dump,
  * formats signatures the way Python spells them, and folds Google-style
  * docstring sections into the fields of `reference-model.ts`. What routes the
- * pages, resolves cross-references and writes MDX is in `reference-render.mjs`
+ * pages, resolves cross-references and writes pages is in `render.js`
  * and never sees a griffe node, which is the point: a C or TypeScript
  * extractor ships beside this one and the pages come out identical.
  *
@@ -19,7 +19,7 @@
  * no process, so the CLI and the tests exercise the same code.
  */
 
-import { code, table } from './markdown.mjs';
+import { code, table } from './markdown.js';
 
 /** The griffe release whose `dump` output this reader was written against. */
 export const GRIFFE_VERSION = '1.7.3';

@@ -11,7 +11,7 @@
  * Everything that knows about C stops at this file. It reads the compounds,
  * formats declarations the way C and C++ spell them, and folds Doxygen's
  * commands onto the fields of `reference-model.ts`. What routes the pages,
- * resolves cross-references and writes MDX is in `reference-render.mjs` and
+ * resolves cross-references and writes pages is in `render.js` and
  * never sees a `memberdef`, which is the point: the Python reference and this
  * one are the same pages with different content.
  *
@@ -38,7 +38,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { child, children, descendants, parseXml, textOf } from './xml.mjs';
+import { child, children, descendants, parseXml, textOf } from './xml.js';
 
 /** The Doxygen release this reader was written against. */
 export const DOXYGEN_VERSION = '1.17.0';

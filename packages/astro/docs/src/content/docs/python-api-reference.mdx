@@ -14,7 +14,7 @@ parts, into the JSON the model is, and into the two text artifacts an agent
 reads instead of the pages.
 
 The split is what keeps four languages looking like one reference. Only
-`scripts/lib/pyref-extract.mjs` knows Python. A C, C++ or TypeScript extractor
+core's `reference/pyref-extract.js` knows Python. A C, C++ or TypeScript extractor
 produces the same model and gets the same pages without touching the renderer.
 
 The generator never imports the package it documents. griffe loads by AST, so a

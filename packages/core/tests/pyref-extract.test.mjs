@@ -23,7 +23,7 @@ import {
   extractModel,
   parseDump,
   renderExpr,
-} from './lib/pyref-extract.mjs';
+} from '../reference/pyref-extract.js';
 import { validateReferenceModel } from '../reference-model.ts';
 
 const name = (n) => ({ cls: 'ExprName', name: n });
@@ -411,4 +411,21 @@ test('annotations render back to Python source', () => {
     }),
     'Sequence[int | None]',
   );
+});
+
+test('the gallery sample dump extracts with no warnings', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const dump = JSON.parse(
+    await readFile(
+      new URL('./fixtures/griffe/helia_sample.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  const { model, warnings } = extractModel(parseDump(dump).root);
+  assert.deepEqual(warnings, []);
+  assert.deepEqual(
+    model.modules[0].symbols.map((symbol) => symbol.id),
+    ['helia_sample.load', 'helia_sample.Model'],
+  );
+  assert.deepEqual(validateReferenceModel(model), model);
 });

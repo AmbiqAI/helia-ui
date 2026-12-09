@@ -17,3 +17,5 @@ packages/svelte/src/content/
 packages/parity/reports/
 # Generated from the JSDoc beside them by core's `declarations` script.
 packages/core/*.d.ts
+# Written by the build.mjs beside it, which is the file to edit.
+packages/core/tests/fixtures/griffe/helia_sample.json

@@ -41,12 +41,14 @@
       "types": "./discoverability-head.d.ts",
       "default": "./discoverability-head.js"
     },
+    "./reference/*": "./reference/*.js",
     "./package.json": "./package.json"
   },
   "files": [
     "*.css",
     "*.ts",
     "*.js",
+    "reference/*.js",
     "!*.test.ts",
     "ambiq-logo.svg",
     "README.md",

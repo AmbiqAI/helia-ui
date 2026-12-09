@@ -152,8 +152,8 @@ export const REF_INDEX_FACET_LABELS: Record<string, string> = {
 /* -------------------------------------------------------------------------
  * Routes
  *
- * Mirrors `scripts/lib/reference-render.mjs`, which is the renderer and cannot
- * be imported here: it is a build script a product repository runs with nothing
+ * Mirrors `reference/render.js`, which is the renderer and is not imported
+ * here: it is a build script a product repository runs with nothing
  * installed, and this file is read in a browser bundle. The unit tests assert
  * the two agree on every symbol of a model rather than trusting the copy.
  * ---------------------------------------------------------------------- */

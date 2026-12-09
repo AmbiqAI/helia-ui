@@ -12,7 +12,7 @@
  * Everything that knows about TypeScript stops at this file. It walks the
  * reflections, rebuilds declarations the way TypeScript spells them, and folds
  * TSDoc's block tags onto the fields of `reference-model.ts`. What routes the
- * pages, resolves cross-references and writes MDX is in `reference-render.mjs`
+ * pages, resolves cross-references and writes pages is in `render.js`
  * and never sees a reflection, which is the point: the Python, C and
  * TypeScript references are the same pages with different content.
  *
