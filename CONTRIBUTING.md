@@ -31,6 +31,7 @@ pnpm run validate
 pnpm run typecheck
 pnpm run check
 pnpm run build
+pnpm run check:dev
 pnpm run test:e2e
 ```
 

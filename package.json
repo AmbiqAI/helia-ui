@@ -16,6 +16,7 @@
     "typecheck": "pnpm -r --if-present run typecheck",
     "check": "pnpm -r --if-present run check",
     "build": "pnpm -r --if-present run build",
+    "check:dev": "node scripts/check-dev-server.mjs --filter @ambiqai/helia-ui-docs --path /helia-ui/ --dev-arg=--ignore-lock && node scripts/check-dev-server.mjs --filter @ambiqai/helia-ui-svelte --path /helia-ui/svelte/ --dev-arg=--force",
     "test:e2e": "pnpm -r --if-present run test:e2e",
     "test:parity": "pnpm --filter @ambiqai/helia-ui-parity run parity",
     "hooks:check": "node scripts/git-hooks.mjs pre-commit"

@@ -80,6 +80,9 @@ jobs:
       - name: Check gallery types
         run: pnpm --filter @ambiqai/helia-ui-docs run check
 
+      - name: Start the gallery dev server
+        run: node scripts/check-dev-server.mjs --filter @ambiqai/helia-ui-docs --path /helia-ui/ --dev-arg=--ignore-lock
+
       # chromium runs the route and accessibility specs; chromium-headless-shell
       # is what rehype-mermaid renders diagrams with at build time. They are
       # separate downloads.
@@ -133,6 +136,11 @@ jobs:
 
       - name: Run unit tests
         run: pnpm --filter @ambiqai/helia-ui-svelte test
+
+      # A build never runs Vite's dependency scan; the dev server does, and
+      # keeps serving after it fails, so only its output shows the failure.
+      - name: Start the gallery dev server
+        run: node scripts/check-dev-server.mjs --filter @ambiqai/helia-ui-svelte --path /helia-ui/svelte/ --dev-arg=--force
 
       # The build renders Mermaid through a headless Chromium, and the specs
       # drive the full one.
