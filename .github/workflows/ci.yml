@@ -308,6 +308,11 @@ jobs:
       - name: Load the config-time entry points in plain Node
         run: node .github/scripts/import-config-entries.mjs --consumer "${RUNNER_TEMP}/consumer"
 
+      # Each generator loads core's extractors and renderer from node_modules
+      # at run time, which starting the bin alone does not reach.
+      - name: Run the reference generators from the installed packages
+        run: node .github/scripts/run-reference-bins.mjs --consumer "${RUNNER_TEMP}/consumer"
+
   security:
     name: Dependency audit
     # Advisories land between pushes, so this answers the schedule rather than
