@@ -17,7 +17,12 @@ export interface Outcome {
 
 const DIR = join(import.meta.dirname, 'reports');
 
-/** Appends outcomes; safe across workers because each writes its own file. */
+/**
+ * Appends the outcomes recorded since the last call and empties the list.
+ * Safe across workers because each writes its own file; a worker's afterAll
+ * runs once per batch of tests it is given, so the list is drained rather
+ * than written whole each time, which counted earlier batches again.
+ */
 export function record(
   check: Check,
   worker: string,
@@ -28,5 +33,8 @@ export function record(
   const previous: Outcome[] = existsSync(file)
     ? JSON.parse(readFileSync(file, 'utf8'))
     : [];
-  writeFileSync(file, JSON.stringify([...previous, ...outcomes], null, 2));
+  writeFileSync(
+    file,
+    JSON.stringify([...previous, ...outcomes.splice(0)], null, 2),
+  );
 }
