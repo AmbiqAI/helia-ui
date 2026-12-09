@@ -54,6 +54,10 @@
       "types": "./dist/discoverability/vite.d.ts",
       "default": "./dist/discoverability/vite.js"
     },
+    "./astro": {
+      "types": "./dist/astro.d.ts",
+      "default": "./dist/astro.js"
+    },
     "./ui/*": {
       "types": "./dist/ui/*/index.d.ts",
       "svelte": "./dist/ui/*/index.js"

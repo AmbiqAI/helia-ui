@@ -8,6 +8,7 @@
  */
 /// <reference types="node" />
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { heliaSvelteOptions } from './src/lib/astro.ts';
 import { mdsvex } from 'mdsvex';
 import { defineConfig } from 'vitest/config';
 import { heliaMarkdown } from './src/lib/markdown/plugin.ts';
@@ -17,11 +18,7 @@ export default defineConfig({
     mdsvex(heliaMarkdown()),
     svelte({
       extensions: ['.svelte', '.md'],
-      compilerOptions: {
-        experimental: { async: true },
-        runes: ({ filename }) =>
-          filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
-      },
+      ...heliaSvelteOptions(),
     }),
   ],
   test: {

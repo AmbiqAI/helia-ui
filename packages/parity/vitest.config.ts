@@ -9,17 +9,14 @@
  */
 /// <reference types="vitest/config" />
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { heliaSvelteOptions } from '../svelte/src/lib/astro.ts';
 import { getViteConfig } from 'astro/config';
 
 export default getViteConfig({
   plugins: [
     svelte({
       configFile: false,
-      compilerOptions: {
-        experimental: { async: true },
-        runes: ({ filename }) =>
-          filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
-      },
+      ...heliaSvelteOptions(),
     }),
   ],
   test: {

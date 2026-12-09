@@ -54,6 +54,7 @@ describe('entry points', () => {
     './shell',
     './markdown',
     './discoverability/vite',
+    './astro',
   ]) {
     test(`${subpath} resolves to a shipped source file`, () => {
       const distPath = target(subpath);

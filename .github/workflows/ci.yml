@@ -282,7 +282,7 @@ jobs:
         run: |
           set -euo pipefail
           node .github/scripts/release-build.mjs
-          git add packages/core/package.json
+          git add packages/core/package.json packages/svelte/package.json
           git add -f packages/core/dist packages/svelte/dist
           git -c user.name=ci -c user.email=ci@localhost commit --quiet --no-verify -m "build: release artifacts"
           echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"

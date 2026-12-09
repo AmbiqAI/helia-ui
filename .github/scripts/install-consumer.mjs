@@ -94,7 +94,9 @@ writeFileSync(
   ].join('\n'),
 );
 
-execFileSync('pnpm', ['install', '--ignore-scripts', '--no-frozen-lockfile'], {
+/* Scripts run, as on a site: a package that needs its own scripts to install
+   from git fails here rather than in a site's first install. */
+execFileSync('pnpm', ['install', '--no-frozen-lockfile'], {
   cwd: consumer,
   stdio: 'inherit',
 });

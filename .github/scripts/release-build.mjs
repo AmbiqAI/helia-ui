@@ -12,7 +12,9 @@
  *   rewritten so a runtime import loads it and a type import still reads the
  *   TypeScript beside it. Node refuses to strip types from a file under
  *   node_modules, and the Svelte package's Vite plugins import core from a
- *   site's vite.config.ts, which Node loads without a bundler in between.
+ *   site's vite.config.ts, which Node loads without a bundler in between;
+ * - packages/svelte/package.json without its `prepare` script, which a git
+ *   install would otherwise have to run.
  *
  * Main never carries either directory. The release workflow commits them on a
  * release-only commit off main and tags that commit; CI's consumer job does
@@ -44,3 +46,14 @@ manifest.files = [...manifest.files, 'dist'];
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
 run(['--filter', '@ambiqai/helia-ui-svelte', 'run', 'package'], root);
+
+/*
+ * pnpm runs a git-hosted dependency's `prepare` before installing it, and
+ * refuses to unless the site allowlists the package. The tag carries the
+ * built dist/, so there is nothing left to prepare; `prepare` only syncs
+ * SvelteKit's types for working in this repository.
+ */
+const sveltePath = join(root, 'packages', 'svelte', 'package.json');
+const svelteManifest = JSON.parse(readFileSync(sveltePath, 'utf8'));
+delete svelteManifest.scripts.prepare;
+writeFileSync(sveltePath, `${JSON.stringify(svelteManifest, null, 2)}\n`);

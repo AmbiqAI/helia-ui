@@ -12,6 +12,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { mdsvex } from 'mdsvex';
 import type { Component } from 'svelte';
 import { createServer } from 'vite';
+import { heliaSvelteOptions } from '../lib/astro.ts';
 import {
   heliaMarkdown,
   type HeliaMarkdownOptions,
@@ -39,7 +40,7 @@ export async function renderMarkdownPage(
       svelte({
         configFile: false,
         extensions: ['.svelte', '.md'],
-        compilerOptions: { experimental: { async: true }, runes: true },
+        ...heliaSvelteOptions(),
       }),
     ],
   });

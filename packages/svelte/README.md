@@ -25,19 +25,25 @@ It is one SvelteKit project in the library layout:
 
 ## Package exports
 
-| Export                   | What it is                                                        |
-| ------------------------ | ----------------------------------------------------------------- |
-| `.`                      | Every Svelte part, by name                                        |
-| `./parts/*`              | The Svelte parts, one file per part                               |
-| `./ui/*`                 | The shadcn-svelte components, one directory per component         |
-| `./shell`                | `Shell`, `shellHandle` and the `ShellConfig` types                |
-| `./markdown`             | `heliaMarkdown()`, the mdsvex options for a docs site             |
-| `./markdown/vite`        | `heliaCodeAssets()`, the code blocks' stylesheet and script       |
-| `./discoverability/vite` | `heliaDiscoverability()`, renditions, `llms.txt`, sitemap, search |
-| `./styles/*.css`         | The token, recipe, shell and Tailwind sheets                      |
+| Export                   | What it is                                                         |
+| ------------------------ | ------------------------------------------------------------------ |
+| `.`                      | Every Svelte part, by name                                         |
+| `./parts/*`              | The Svelte parts, one file per part                                |
+| `./ui/*`                 | The shadcn-svelte components, one directory per component          |
+| `./shell`                | `Shell`, `shellHandle` and the `ShellConfig` types                 |
+| `./markdown`             | `heliaMarkdown()`, the mdsvex options for a docs site              |
+| `./markdown/vite`        | `heliaCodeAssets()`, the code blocks' stylesheet and script        |
+| `./discoverability/vite` | `heliaDiscoverability()`, renditions, `llms.txt`, sitemap, search  |
+| `./astro`                | `heliaSvelteOptions()` and `zeroWeightScope()`, the compiler setup |
+| `./styles/*.css`         | The token, recipe, shell and Tailwind sheets                       |
 
 The home page of the gallery (`src/content/docs/index.md`) walks through wiring
 these into a SvelteKit docs site.
+
+The components also run as islands on an Astro site: `@astrojs/svelte` with
+the options from `./astro`, and a `client:` directive on each component that
+needs the browser. `templates/product-docs-astro` is such a site, with the
+Astro parts for its static content.
 
 ## Routing
 
