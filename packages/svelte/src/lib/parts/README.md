@@ -1,3 +1,4 @@
 # parts
 
-Ported Svelte components land here. See `../index.ts`.
+The Svelte parts: presentation that ships no JavaScript, one file per part,
+the counterparts of `@ambiqai/helia-ui`'s `astro/`. See `../index.ts`.

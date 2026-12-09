@@ -42,7 +42,7 @@ export default defineConfig({
   webServer: {
     // The production build, so the test covers what the Pages deploy serves.
     // scripts/serve-build.mjs says why this is not `vite preview`.
-    command: `npm run build && node scripts/serve-build.mjs --port ${String(port)}`,
+    command: `pnpm run build && node scripts/serve-build.mjs --port ${String(port)}`,
     url: origin,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

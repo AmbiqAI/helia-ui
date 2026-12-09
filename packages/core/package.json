@@ -1,7 +1,7 @@
 {
   "name": "@ambiqai/helia-ui-core",
   "version": "0.2.0",
-  "description": "Framework-free core of the HELIA design system: tokens, CSS layers, models and shell logic shared by the Astro and Svelte packages",
+  "description": "Framework-free core of the HELIA design system: tokens, CSS layers, models, shell logic and the API reference extractors shared by the Astro and Svelte packages",
   "license": "BSD-3-Clause",
   "private": true,
   "type": "module",

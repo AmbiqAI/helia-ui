@@ -424,7 +424,7 @@ for (const target of TARGETS) {
   if (collected.missing.length > 0) {
     console.error(
       `notices: ${relative}: ${collected.missing.length} declared dependencies are not installed ` +
-        `(${collected.missing.join(', ')}). Run \`npm ci\` first.`,
+        `(${collected.missing.join(', ')}). Run \`pnpm install\` first.`,
     );
     process.exit(1);
   }
@@ -435,7 +435,7 @@ for (const target of TARGETS) {
       : '';
     if (current !== rendered) {
       console.error(
-        `notices: ${relative} is stale. Run \`npm run notices\` and commit the result.`,
+        `notices: ${relative} is stale. Run \`pnpm run notices\` and commit the result.`,
       );
       stale += 1;
       continue;

@@ -34,7 +34,7 @@ export default defineConfig({
   ],
   /*
    * Serves the build rather than running `vite preview`, which treats its
-   * port as a hint (scripts/serve-build.mjs says more). `npm run build` is a
+   * port as a hint (scripts/serve-build.mjs says more). `pnpm run build` is a
    * separate step: see the README.
    */
   webServer: {

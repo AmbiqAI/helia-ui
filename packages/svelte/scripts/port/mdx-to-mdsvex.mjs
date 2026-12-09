@@ -10,7 +10,8 @@
  * Astro part imports point at the Svelte parts, and @mdsvex/migrate rewrites
  * the CommonMark to PFM (`**strong**` is `*strong*` there, `*em*` is `_em_`).
  * What it cannot convert (`slot=` on an element, `.map()` in markup) is
- * reported for a hand edit. Run `npm install` in this folder first.
+ * reported for a hand edit. Run `pnpm install --ignore-workspace` in this
+ * folder first: it is not a workspace package.
  */
 import fs from 'node:fs';
 import { migrate_document } from '@mdsvex/migrate';

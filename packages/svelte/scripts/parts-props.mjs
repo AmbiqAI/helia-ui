@@ -4,7 +4,7 @@
  * Writes src/content/docs/reference/svelte-parts.md, the Svelte part contracts
  * page, from the parts themselves: each part's props type as svelte-package
  * declares it in dist/, the defaults in the part's `$props()` destructure, and
- * the snippets it takes. Run `npm run package` first, then
+ * the snippets it takes. Run `pnpm run package` first, then
  *
  *   node scripts/parts-props.mjs
  *

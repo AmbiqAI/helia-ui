@@ -19,6 +19,8 @@ It is one SvelteKit project in the library layout:
 | `src/content/docs/`        | The gallery's pages, as mdsvex documents                   | `docs/src/content/docs/`         |
 | `src/routes/`              | One catch-all route that renders a page by its slug        | Starlight's routing              |
 | `src/site/`                | Gallery-only helpers: shell config, showcases, site styles | `docs/` helpers                  |
+| `scripts/reference/`       | The mdsvex reference bins, over core's extractors          | `scripts/` reference bins        |
+| `templates/`               | Starters a product site or demo app is copied from         | `templates/`                     |
 
 `src/lib` is the package (`pnpm run package` writes it to `dist/`); `src/routes`,
 `src/content` and `src/site` never ship.
@@ -85,12 +87,23 @@ pnpm --filter @ambiqai/helia-ui-parity run test:e2e:svelte  # gallery specs, por
 ```
 
 `node scripts/parts-props.mjs`, after `pnpm run package`, regenerates the Svelte
-part contracts page from the parts' own types.
+part contracts page from the parts' own types. `dev` and `build` first run
+`scripts/reference/samples.mjs`, which writes the gallery's sample API
+references from core's fixtures; they are not committed.
+
+## API references
+
+`helia-ui-svelte-pyref` (griffe), `helia-ui-svelte-doxyref` (Doxygen XML) and
+`helia-ui-svelte-tsref` (TypeDoc JSON) write mdsvex pages that compose the
+Svelte `Ref*` parts. They take the Astro package's flags and write the same
+routes, anchors and artifacts; only the page syntax differs. The extractors and
+the renderer are core's. The gallery's API reference pages document them.
 
 ## Shared sources
 
 The token sheets, the callout, rendition, reference and chart models, the
-header and section logic and the framework-free part of discoverability live in
+header and section logic, the framework-free part of discoverability and the
+reference extractors live in
 `@ambiqai/helia-ui-core` (`packages/core`). The files under `src/lib/styles/`
 and `src/lib/*.ts` that share a name with a core file re-export it, so the
 package's import paths are unchanged and a fix to core reaches both packages in

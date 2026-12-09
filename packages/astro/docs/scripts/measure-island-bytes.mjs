@@ -11,7 +11,7 @@
  * whichever library wins. Minified, not compressed -- these four differ in
  * parse cost more than they differ in transfer.
  *
- * Reads the built site, so run it after `npm run build`. It prints; it does
+ * Reads the built site, so run it after `pnpm run build`. It prints; it does
  * not write. The numbers go into src/lib/chart-candidates.ts by hand, next to
  * the version they were taken from.
  */

@@ -92,7 +92,7 @@ root-relative link (`/install/`) will 404 in production; a relative one
 what needs a human:
 
 ```sh
-npx helia-ui-mkdocs-convert --docs ../docs --out src/content/docs \
+pnpm exec helia-ui-mkdocs-convert --docs ../docs --out src/content/docs \
   --base /PRODUCT-REPO-NAME --public public \
   --sidebar src/generated/docs-sidebar.json
 ```
@@ -118,7 +118,7 @@ pnpm test
 `scripts/serve-dist.mjs` is that server: dependency-free, and used instead of
 `astro preview` because preview can detach from the test runner and fail the
 suite before any test reports. The browser is Playwright's headless shell, so
-CI needs `npx playwright install chromium-headless-shell` once.
+CI needs `pnpm exec playwright install chromium-headless-shell` once.
 
 ## Claims
 

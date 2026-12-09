@@ -4,8 +4,8 @@
 /*
  * Enforces the ADR-0005 Tier 1 SPDX headers on Ambiq-authored source.
  *
- *   npm run check:spdx          report files missing the header
- *   npm run check:spdx -- --fix insert the header where it is missing
+ *   pnpm run check:spdx           report files missing the header
+ *   pnpm run check:spdx -- --fix  insert the header where it is missing
  *
  * The roots follow the scan scope: the package alone, or the package plus the
  * workspace around it when the caller passes `--root`.
@@ -153,7 +153,7 @@ for (const rel of files) {
 if (missing.length > 0) {
   console.error(`SPDX header missing from ${missing.length} file(s):`);
   for (const rel of missing) console.error(`  ${rel}`);
-  console.error('\nRun `npm run check:spdx -- --fix` to insert it.');
+  console.error('\nRun `pnpm run check:spdx -- --fix` to insert it.');
   process.exit(1);
 }
 

@@ -4,8 +4,8 @@
  * One project, two outputs, the SvelteKit library layout:
  *
  * - `src/lib` is the package (`svelte-package` writes it to `dist/`). It is
- *   the Svelte counterpart of helia-ui's `astro/`, `components/` and `starlight/`,
- *   plus the framework-free CSS layers and TS models carried over verbatim.
+ *   the Svelte counterpart of helia-ui's `astro/`, `react/` and `starlight/`,
+ *   plus the CSS layers and TS models it re-exports from core.
  * - `src/routes` is the gallery site, the counterpart of helia-ui's `docs/`.
  *   Same base path and the same URLs, so a link into the Astro site resolves
  *   here unchanged.

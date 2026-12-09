@@ -72,8 +72,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
-      # One install covers the packages and the gallery: the gallery is a
-      # workspace project that links the package, so both read one lockfile.
+      # One install covers the packages and both galleries: each gallery is a
+      # workspace project that links its package, so all read one lockfile.
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -86,10 +86,10 @@ jobs:
       - name: Install browsers
         run: pnpm --filter @ambiqai/helia-ui-docs exec playwright install --with-deps chromium chromium-headless-shell
 
-      - name: Build docs site
+      - name: Build the Astro gallery
         run: pnpm --filter @ambiqai/helia-ui-docs run build
 
-      - name: Run docs browser tests
+      - name: Run the gallery specs against the Astro gallery
         run: pnpm --filter @ambiqai/helia-ui-parity run test:e2e:astro
 
       - name: Upload Playwright report

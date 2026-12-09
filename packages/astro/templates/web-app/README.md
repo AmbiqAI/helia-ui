@@ -45,7 +45,7 @@ which is the entry already in `package.json`. The package depends on
 
 While developing against an unreleased change, point the same entry at a packed
 tarball of a local checkout (`pnpm pack` in `packages/astro`, then
-`"file:../helia-ui-0.2.0.tgz"`) and switch back to the tag before committing.
+`"file:../helia-ui/packages/astro/ambiqai-helia-ui-0.2.0.tgz"`) and switch back to the tag before committing.
 A `link:` to the directory installs as a symlink, and the package ships `.tsx`
 source rather than a bundle, so TypeScript then resolves `react` from the
 checkout's own tree instead of this app's and reports the whole React layer as

@@ -14,9 +14,15 @@ The framework-free core of the HELIA design system, shared by
 - the framework-free part of discoverability: rendition stripping, sidebar
   trails, `llms.txt`, Open Graph cards and the build step each framework calls
   once its site is built (`discoverability`), and the head helpers
-  (`discoverability-head`).
+  (`discoverability-head`);
+- the API reference generator under `reference/`: the griffe, Doxygen and
+  TypeDoc extractors, the renderer and the command line that the Astro
+  package's MDX bins and the Svelte package's mdsvex bins share.
 
-It ships TypeScript and CSS source with no build step. A site does not usually
+It ships TypeScript, JavaScript and CSS source with no build step. What a
+site's Vite config or a reference bin loads under plain Node is JavaScript with
+JSDoc types, because Node will not strip types from a `.ts` file under
+`node_modules`. A site does not usually
 install it directly: each framework package depends on it at the same tag and
 re-exports what a site imports, so `@ambiqai/helia-ui/tokens.css` and
 `@ambiqai/helia-ui-svelte/styles/tokens.css` are this package's file.

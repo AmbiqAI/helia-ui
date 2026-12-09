@@ -22,7 +22,8 @@ vite.config.ts.timestamp-*
 /test-results
 /playwright-report
 
-# npm pack output, installed by templates/
+# pnpm pack output, which a template installs while developing against an
+# unreleased change
 /*.tgz
 
 # The gallery's sample API references, generated before dev and build

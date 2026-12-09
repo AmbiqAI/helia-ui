@@ -1,7 +1,7 @@
 {
   "name": "@ambiqai/helia-ui-svelte",
   "version": "0.2.0",
-  "description": "Svelte port of the HELIA design system: tokens, CSS layers, Svelte parts and components, and the gallery site",
+  "description": "Svelte port of the HELIA design system: tokens, CSS layers, Svelte parts and components, the mdsvex docs shell and the mdsvex API reference bins",
   "license": "BSD-3-Clause",
   "private": true,
   "type": "module",

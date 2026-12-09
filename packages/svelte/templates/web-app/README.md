@@ -99,7 +99,7 @@ pattern rather than adding a charting dependency.
 
 `pnpm test` builds first, so it is the slow one; `check` and `lint` are the fast
 feedback loop. The browser is Playwright's headless shell
-(`npx playwright install chromium-headless-shell`), or whatever
+(`pnpm exec playwright install chromium-headless-shell`), or whatever
 `CHROMIUM_PATH` points at.
 
 ## Deploy

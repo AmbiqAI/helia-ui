@@ -89,7 +89,7 @@ const REACT_LANE = [
 const failures = [];
 
 if (!existsSync(dist)) {
-  throw new Error('dist/ does not exist. Run npm run build first.');
+  throw new Error('dist/ does not exist. Run pnpm run build first.');
 }
 
 const ISLAND = /<astro-island\b/;

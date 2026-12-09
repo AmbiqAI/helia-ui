@@ -1,8 +1,8 @@
 # Agent guidance for @ambiqai/helia-ui
 
 `@ambiqai/helia-ui` is the Astro side of the HELIA design system: Astro parts,
-a Starlight plugin, React islands, and the reference extractors the product
-sites generate their API docs with. The repository-wide rules, environment and
+a Starlight plugin, React islands, and the reference bins the product sites
+generate their API docs with. The repository-wide rules, environment and
 release process are in the root `AGENTS.md`; this file covers what is
 particular to this package.
 

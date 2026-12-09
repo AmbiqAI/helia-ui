@@ -7,9 +7,9 @@
  * the `not-content` class on every block) under the package's own theme and
  * surface settings from starlight/index.ts.
  *
- * Server and build only. The page-independent CSS and JS are written once to
- * `styles/expressive-code.css` and `markdown/expressive-code-client.js` by
- * `npm run generate:code-assets`, and a block carries only its markup.
+ * Server and build only. The page-independent CSS and JS are served once, as
+ * the virtual modules `heliaCodeAssets()` in `vite.ts` provides, and a block
+ * carries only its markup.
  */
 import {
   ExpressiveCode,

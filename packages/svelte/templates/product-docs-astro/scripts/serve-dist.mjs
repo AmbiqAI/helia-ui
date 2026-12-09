@@ -37,7 +37,7 @@ const PORT = Number(values.port);
 
 if (!existsSync(DIST)) {
   console.error(
-    `serve-dist: no build at ${DIST}. Run \`npm run build\` first.`,
+    `serve-dist: no build at ${DIST}. Run \`pnpm run build\` first.`,
   );
   process.exit(1);
 }

@@ -21,6 +21,9 @@ pnpm run test:e2e:astro   # one, serving only that gallery
 pnpm run test:e2e:svelte
 ```
 
+Those run in this directory; `pnpm run test:e2e` at the repository root runs
+both too.
+
 These gate CI.
 
 ## Parity checks
@@ -29,7 +32,7 @@ These gate CI.
 pnpm run parity
 ```
 
-runs four checks and writes `reports/summary.md`, the pass, fail and
+in this directory, or `pnpm run test:parity` at the root, runs four checks and writes `reports/summary.md`, the pass, fail and
 allowlisted counts per check and each failure:
 
 | Check            | Where                              | What has to match                                                     |
@@ -39,7 +42,8 @@ allowlisted counts per check and each failure:
 | `screenshot`     | `tests/parity/screenshot.spec`     | Each gallery example, pixel for pixel within a small share            |
 | `behavior`       | `tests/parity/behavior.spec`       | Trigger state, focus and popups after one pointer and keyboard script |
 
-The parity job in CI is advisory while the known failures are worked through.
+The parity job in CI is advisory for now; every check passes, with the
+differences `allowlist.ts` accepts.
 
 `allowlist.ts` is the one list of accepted differences. Every entry names its
 check and id and says why the difference is acceptable; an allowlisted check

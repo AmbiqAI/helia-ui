@@ -8,7 +8,7 @@
  * node_modules; the byte figure is the island's share of the built page,
  * summed from the dist chunks the page loads for that island and reported
  * minified rather than compressed, because it is the parse cost that differs
- * between these four. Re-measure with `npm run docs:build` and
+ * between these four. Re-measure with `pnpm --filter @ambiqai/helia-ui-docs run build` and
  * `scripts/measure-island-bytes.mjs`. Both move with the pinned range, so they
  * are stated next to the version they were taken from.
  *

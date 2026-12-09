@@ -5,8 +5,8 @@
  * Prose is American English, in content, in comments and in the strings the
  * generators write.
  *
- *   npm run check:spelling          report the British forms
- *   npm run check:spelling -- --fix rewrite them
+ *   pnpm run check:spelling           report the British forms
+ *   pnpm run check:spelling -- --fix  rewrite them
  *
  * The scan covers the file types a reader's words end up in. JSON and YAML are
  * left out on purpose: `!cancelled()` is a GitHub Actions function and a

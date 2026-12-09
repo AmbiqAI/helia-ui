@@ -6,7 +6,6 @@ node_modules/
 playwright-report/
 test-results/
 pnpm-lock.yaml
-package-lock.json
 THIRD-PARTY-NOTICES.md
 # Vendored from Starlight with its own license header and formatting.
 packages/svelte/src/lib/styles/starlight/

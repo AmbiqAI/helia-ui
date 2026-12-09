@@ -94,7 +94,7 @@ Adding one means adding the file and an entry in the sidebar in
 - Math: inline $`x`$ and ` ```math ` fences, rendered by KaTeX at build.
 - Mermaid: a ` ```mermaid ` fence becomes an inline SVG at build, laid out in a
   headless Chromium. Locally that is Playwright's
-  (`npx playwright install chromium-headless-shell`) or whatever `CHROMIUM_PATH`
+  (`pnpm exec playwright install chromium-headless-shell`) or whatever `CHROMIUM_PATH`
   points at; a missing browser fails the build rather than deploying an empty
   figure. Drop the fence and the `mermaid.css` import together if the site has
   no diagrams.

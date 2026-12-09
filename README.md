@@ -2,11 +2,12 @@
 
 The HELIA design system, as a pnpm monorepo:
 
-| Package                                       | Directory         | What it is                                                                         |
-| --------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------- |
-| [`@ambiqai/helia-ui-core`](packages/core)     | `packages/core`   | Tokens, CSS layers, models and shell logic, framework-free                         |
-| [`@ambiqai/helia-ui`](packages/astro)         | `packages/astro`  | Astro parts, the Starlight plugin, React islands, reference extractors and gallery |
-| [`@ambiqai/helia-ui-svelte`](packages/svelte) | `packages/svelte` | Svelte parts and components, the SvelteKit shell, the mdsvex plugin and gallery    |
+| Package                                       | Directory         | What it is                                                                                                 |
+| --------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| [`@ambiqai/helia-ui-core`](packages/core)     | `packages/core`   | Tokens, CSS layers, models, shell logic and the reference extractors, framework-free                       |
+| [`@ambiqai/helia-ui`](packages/astro)         | `packages/astro`  | Astro parts, the Starlight plugin, React islands, the MDX reference bins and gallery                       |
+| [`@ambiqai/helia-ui-svelte`](packages/svelte) | `packages/svelte` | Svelte parts and components, the SvelteKit shell, the mdsvex plugin, the mdsvex reference bins and gallery |
+| [`@ambiqai/helia-ui-parity`](packages/parity) | `packages/parity` | Private: the gallery specs for both galleries and the Svelte-against-Astro checks                          |
 
 Sites install a package with pnpm from a release tag, naming its directory:
 

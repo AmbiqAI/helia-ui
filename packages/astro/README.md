@@ -14,7 +14,8 @@ and publishes to https://ambiqai.github.io/helia-ui/. Build it locally with
 
 The package lives in the `packages/astro` directory of the helia-ui monorepo,
 beside [`@ambiqai/helia-ui-core`](../core/README.md), which holds the token
-sheets, models and shell logic it shares with the Svelte package. Every
+sheets, models, shell logic and reference extractors it shares with the
+Svelte package, [`@ambiqai/helia-ui-svelte`](../svelte/README.md). Every
 top-level path this package exported before the split (`tokens.css`,
 `rendition`, `chart-plot-spec` and the rest) still resolves here and
 re-exports core.
@@ -163,13 +164,15 @@ pnpm --filter @ambiqai/helia-ui run validate     # SPDX headers, notices, style,
 pnpm --filter @ambiqai/helia-ui test             # the script unit tests on their own
 pnpm --filter @ambiqai/helia-ui-docs run dev     # the documentation site, which consumes the package through its exports
 pnpm --filter @ambiqai/helia-ui-docs run build
-pnpm --filter @ambiqai/helia-ui-docs run test:e2e # Playwright smoke suite over the built docs site
+pnpm --filter @ambiqai/helia-ui-parity run test:e2e:astro # Playwright specs over the built docs site
 ```
 
-`test:e2e` serves an existing build rather than making one, so build
-first. The server behind it is `scripts/serve-dist.mjs`, shipped as the
-`helia-ui-serve-dist` bin: a dependency-free static server over `dist/` under a
-base path, used as the Playwright `webServer` here and in the hub. It stands in
+The gallery specs live in `packages/parity`, written once and run against this
+gallery and the Svelte one. `test:e2e:astro` serves an existing build rather
+than making one, so build first. The server behind it is
+`scripts/serve-dist.mjs`, shipped as the `helia-ui-serve-dist` bin: a
+dependency-free static server over `dist/` under a base path, used as the
+Playwright `webServer` there and in the hub. It stands in
 for `astro preview`, which treats `--port` as a hint: when the port is busy it
 starts on another one and reports that only on stdout, so the suite times out
 waiting for `webServer.url` or, under `reuseExistingServer`, tests whatever
@@ -202,6 +205,13 @@ tree without vendoring the package source:
 | `helia-ui-check-styles`          | no style block reintroduces a literal the token layer owns                                |
 | `helia-ui-check-discoverability` | built HTML and discoverability artifacts agree; use `--root <site>`                       |
 | `helia-ui-check-islands`         | React composition stays in islands, off the MDX boundary                                  |
+
+The API reference generators are bins too: `helia-ui-pyref` (griffe),
+`helia-ui-doxyref` (Doxygen XML) and `helia-ui-tsref` (TypeDoc JSON) write
+Starlight MDX pages that compose the `Ref*` parts, and `helia-ui-mkdocs-convert`
+turns a MkDocs site into Starlight MDX. The extractors and the renderer are
+core's (`packages/core/reference/`); these bins supply the MDX page syntax. The
+gallery's API reference pages document their flags.
 
 Each takes `--root <dir>`, the site to check. Pass it explicitly in consumer
 scripts. Discoverability checks `<root>/dist` and defaults to the current working
@@ -266,9 +276,12 @@ key is missing, rather than passing on an empty scan.
 the plugin, the Tailwind entry, the product accent, KaTeX and a Pages workflow.
 Copy it into a product repository as `docs/` and read its README.
 
-It is deliberately absent from `files`, so it is not in the published tarball:
-it depends on this package, and a copy of it inside the package's own
-node_modules would serve no one. Take it from the repository.
+It is deliberately absent from `files`, so a site that installs the package
+does not get it: it depends on this package, and a copy of it inside the
+package's own node_modules would serve no one. Take it from the repository.
+`templates/web-app/` is the starter for a streaming demo app, and a Starlight
+site whose islands are Svelte starts from the Svelte package's
+`templates/product-docs-astro/`.
 
 ## License
 

@@ -2,6 +2,12 @@
 
 Baseline: `a4b774b5f48dfc769aff1e90fcf65bd0d7c7b5c4`. Tracking: [#38](https://github.com/AmbiqAI/helia-ui/issues/38).
 
+This audit predates the monorepo: its paths and commands are the single
+package's at the baseline, and it is kept as written. Since then the
+repository has become a pnpm workspace. The framework-free part of
+`starlight/discoverability.ts` is `packages/core/discoverability.js`, the
+language extractors are in `packages/core/reference/`, and pnpm replaced npm.
+
 ## Architecture
 
 The package/gallery split is intentional and useful. Shared components, tokens,

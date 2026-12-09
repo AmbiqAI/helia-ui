@@ -9,7 +9,7 @@
  * summed from the client chunks the page loads for that row, without the
  * shared Svelte runtime, and reported minified rather than compressed, because
  * it is the parse cost that differs between the two. Re-measure with
- * `npm run build` and `scripts/measure-chart-bytes.mjs`. Both move with the pinned range, so they
+ * `pnpm run build` and `scripts/measure-chart-bytes.mjs`. Both move with the pinned range, so they
  * are stated next to the version they were taken from.
  *
  * The interaction column is a claim about the library, not about the island:
