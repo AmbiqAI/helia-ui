@@ -16,7 +16,10 @@ import { heliaMarkdown } from './src/lib/markdown/plugin.ts';
 export default defineConfig({
   plugins: [
     mdsvex(heliaMarkdown()),
+    /* The options are all here: the package has no svelte.config.js, and
+       without configFile: false the plugin looks for one and says so. */
     svelte({
+      configFile: false,
       extensions: ['.svelte', '.md'],
       ...heliaSvelteOptions(),
     }),
