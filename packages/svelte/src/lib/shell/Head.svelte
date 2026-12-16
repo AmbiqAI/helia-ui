@@ -79,10 +79,14 @@
      in a .svelte file as JavaScript, markup included, so an opening and
      closing tag written around an interpolation fails the scan. The closing
      tag is built from two parts, so no such pair appears in this file; the
-     HTML written is the same. */
+     HTML written is the same. The opening tag is split as well:
+     svelte-package strips a `type` written after a literal `<script` in
+     the source, which dropped `application/ld+json` from the packaged file
+     and left the browser running the structured data as JavaScript. */
+  const SCRIPT_OPEN = '<' + 'script';
   const SCRIPT_CLOSE = '</' + 'script>';
   const inlineScript = (body: string, type = '') =>
-    `<script${type ? ` type="${type}"` : ''}>${body}${SCRIPT_CLOSE}`;
+    `${SCRIPT_OPEN}${type ? ` type="${type}"` : ''}>${body}${SCRIPT_CLOSE}`;
 </script>
 
 <svelte:head>
