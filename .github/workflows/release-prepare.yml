@@ -85,7 +85,10 @@ jobs:
       # Lockstep: one version for every package and one tag for all of them,
       # with each package's core dependency pinned to that tag.
       - name: Set the version and the core pin
-        run: node .github/scripts/set-version.mjs "${VERSION}"
+        run: |
+          set -euo pipefail
+          node .github/scripts/set-version.mjs "${VERSION}"
+          node .github/scripts/check-core-pins.mjs "${VERSION}"
 
       - name: Record the version in the release manifest
         run: |

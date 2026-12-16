@@ -313,6 +313,9 @@ jobs:
       - name: Verify the installed Svelte package
         run: node .github/scripts/verify-package.mjs --consumer "${RUNNER_TEMP}/consumer" --package @ambiqai/helia-ui-svelte
 
+      - name: Verify the installed Svelte components kept their attributes
+        run: node .github/scripts/verify-packaged-markup.mjs --consumer "${RUNNER_TEMP}/consumer"
+
       - name: Load the config-time entry points in plain Node
         run: node .github/scripts/import-config-entries.mjs --consumer "${RUNNER_TEMP}/consumer"
 
