@@ -51,12 +51,14 @@ const SNIPPET_LINE =
   /^[ \t]*(?:\{#snippet\s+[A-Za-z_$][\w$]*\s*\([^)]*\)\s*\}|\{\/snippet\})[ \t]*\n/gm;
 
 export function fromMdsvex(body: string): string {
-  return splitFences(body.replace(SCRIPT_BLOCK, ''))
+  return splitFences(body)
     .map(({ code, text }) =>
       code
         ? text
         : alignTables(
-            withoutInlineCode(text, (masked) =>
+            /* A fence can quote a whole component, script block and all, so
+             only the page's own script goes. */
+            withoutInlineCode(text.replace(SCRIPT_BLOCK, ''), (masked) =>
               masked
                 .replace(HTML_COMMENT, '')
                 /* The MDX named a slot with an attribute on the element, which

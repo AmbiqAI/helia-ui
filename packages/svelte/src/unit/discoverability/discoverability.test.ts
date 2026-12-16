@@ -7,6 +7,8 @@
  * form first. These are the mdsvex cases: each difference between the two
  * dialects, then a page through the whole rendition.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { renderMarkdown } from '@ambiqai/helia-ui-core/discoverability';
 import { fromMdsvex } from '../../lib/discoverability/discoverability.ts';
@@ -66,6 +68,51 @@ describe('fromMdsvex', () => {
     expect(fromMdsvex(fence)).toBe(fence);
     expect(fromMdsvex('Use `*x*` here.')).toBe('Use `*x*` here.');
   });
+
+  test('a fenced Svelte example keeps its script block', () => {
+    const fence = [
+      '```svelte',
+      '<script lang="ts">',
+      "  import RefIndex from '@ambiqai/helia-ui-svelte/parts/RefIndex.svelte';",
+      '</script>',
+      '',
+      '<RefIndex />',
+      '```',
+    ].join('\n');
+    const page = [
+      '<script lang="ts">',
+      "  import Badge from '#lib/parts/Badge.svelte';",
+      '</script>',
+      '',
+      '# Title',
+      '',
+      fence,
+      '',
+    ].join('\n');
+    const out = fromMdsvex(page);
+    expect(out).toContain(fence);
+    expect(out).not.toContain('import Badge');
+    expect(render(page)).toContain(
+      "import RefIndex from '@ambiqai/helia-ui-svelte/parts/RefIndex.svelte';",
+    );
+  });
+
+  test.each([
+    ['index.md', "import { Shell } from '@ambiqai/helia-ui-svelte/shell';"],
+    [
+      'components/data-display.md',
+      "import { RefIndex } from '@ambiqai/helia-ui-svelte';",
+    ],
+  ])(
+    'the gallery’s %s keeps its fenced script in the rendition',
+    (file, line) => {
+      const source = readFileSync(
+        join(import.meta.dirname, '..', '..', 'content', 'docs', file),
+        'utf8',
+      ).replace(/^---\n[\s\S]*?\n---\n/, '');
+      expect(render(source)).toContain(line);
+    },
+  );
 
   test('a table is padded the way Prettier padded the MDX, alignment kept', () => {
     expect(
