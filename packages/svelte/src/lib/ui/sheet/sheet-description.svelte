@@ -6,6 +6,7 @@
     ref = $bindable(null),
     class: className,
     children,
+    child: callerChild,
     ...restProps
   }: SheetPrimitive.DescriptionProps = $props();
 </script>
@@ -19,6 +20,10 @@
   {...restProps}
 >
   {#snippet child({ props })}
-    <p {...props}>{@render children?.()}</p>
+    {#if callerChild}
+      {@render callerChild({ props })}
+    {:else}
+      <p {...props}>{@render children?.()}</p>
+    {/if}
   {/snippet}
 </SheetPrimitive.Description>

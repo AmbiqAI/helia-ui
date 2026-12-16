@@ -6,6 +6,7 @@
     ref = $bindable(null),
     class: className,
     children,
+    child: callerChild,
     ...restProps
   }: DialogPrimitive.TitleProps = $props();
 </script>
@@ -20,6 +21,10 @@
   {...restProps}
 >
   {#snippet child({ props })}
-    <h2 {...props}>{@render children?.()}</h2>
+    {#if callerChild}
+      {@render callerChild({ props })}
+    {:else}
+      <h2 {...props}>{@render children?.()}</h2>
+    {/if}
   {/snippet}
 </DialogPrimitive.Title>
