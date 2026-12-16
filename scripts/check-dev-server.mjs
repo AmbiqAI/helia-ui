@@ -51,6 +51,31 @@ export function localOrigin(output) {
   return LOCAL_URL.exec(plain(output))?.[1];
 }
 
+/**
+ * Requests `url` and reads its body, both within `deadline` (a time in ms).
+ * A stalled answer would otherwise hold the check until CI's own timeout, so
+ * running out of time, like a refused request, is an answer: a string that
+ * says what happened in place of a status.
+ *
+ * @param {URL | string} url
+ * @param {number} deadline
+ * @returns {Promise<number | string>}
+ */
+export async function requestPage(url, deadline) {
+  const remaining = Math.max(0, deadline - Date.now());
+  try {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(remaining),
+    });
+    await response.arrayBuffer();
+    return response.status;
+  } catch (error) {
+    return error?.name === 'TimeoutError'
+      ? 'no answer within the timeout'
+      : `no answer (${error?.cause?.code ?? error?.message ?? error})`;
+  }
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
@@ -85,21 +110,21 @@ async function main() {
   };
 
   const deadline = Date.now() + Number(values.timeout) * 1000;
-  let origin;
-  while (!origin && Date.now() < deadline && server.exitCode === null) {
-    origin = localOrigin(output);
-    if (!origin) await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-
   let status = 'no server';
-  if (origin) {
-    const response = await fetch(new URL(values.path, origin));
-    status = response.status;
-    await response.arrayBuffer();
-    /* The scan runs beside the first request; give its report time to land. */
-    await new Promise((resolve) => setTimeout(resolve, 3000));
+  try {
+    let origin;
+    while (!origin && Date.now() < deadline && server.exitCode === null) {
+      origin = localOrigin(output);
+      if (!origin) await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    if (origin) {
+      status = await requestPage(new URL(values.path, origin), deadline);
+      /* The scan runs beside the first request; give its report time to land. */
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+  } finally {
+    stop();
   }
-  stop();
 
   const failures = failuresIn(output);
   if (status !== 200 || failures.length > 0) {

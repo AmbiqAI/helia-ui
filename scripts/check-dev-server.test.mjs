@@ -1,8 +1,21 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2026, Ambiq
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
 import { test } from 'node:test';
-import { failuresIn, localOrigin } from './check-dev-server.mjs';
+import { failuresIn, localOrigin, requestPage } from './check-dev-server.mjs';
+
+/** A local server answering with `handler`, closed after `use` resolves. */
+async function withServer(handler, use) {
+  const server = createServer(handler);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    return await use(`http://127.0.0.1:${server.address().port}/`);
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
 
 test('a failed dependency scan is a failure even though the server still starts', () => {
   const output = [
@@ -37,4 +50,42 @@ test('the origin is found in colored output from Vite and from Astro', () => {
 test('a colored failure line is still a failure', () => {
   const output = `${ESC}[31m[PARSE_ERROR]${ESC}[39m Expected a semicolon\n${vite}`;
   assert.equal(failuresIn(output).length, 1);
+});
+
+test('a page that answers is read to its status', async () => {
+  const status = await withServer(
+    (_request, response) => response.end('ok'),
+    (url) => requestPage(url, Date.now() + 5000),
+  );
+  assert.equal(status, 200);
+});
+
+test('a server that never answers ends at the deadline', async () => {
+  const started = Date.now();
+  const status = await withServer(
+    () => {},
+    (url) => requestPage(url, Date.now() + 300),
+  );
+  assert.equal(status, 'no answer within the timeout');
+  assert.ok(Date.now() - started < 3000);
+});
+
+test('a body that stalls ends at the deadline', async () => {
+  const status = await withServer(
+    (_request, response) => {
+      response.writeHead(200);
+      response.write('partial');
+    },
+    (url) => requestPage(url, Date.now() + 300),
+  );
+  assert.equal(status, 'no answer within the timeout');
+});
+
+test('a refused request is an answer, not a throw', async () => {
+  const url = await withServer(
+    () => {},
+    async (url) => url,
+  );
+  const status = await requestPage(url, Date.now() + 5000);
+  assert.match(String(status), /^no answer \(/);
 });
