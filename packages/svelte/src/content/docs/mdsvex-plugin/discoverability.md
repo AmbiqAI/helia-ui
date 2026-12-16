@@ -55,8 +55,10 @@ rendition and no structured data.
 
 <Callout tone="note" title="Drafts">
   A site should leave `draft: true` pages out of its routes in a production
-  build; the `noindex` directive is what covers the dev server and any preview
-  that does serve one.
+  build, as the product-docs template does by asking `isPublished` from
+  `@ambiqai/helia-ui-svelte/shell` which pages to prerender. The `noindex`
+  directive covers the dev server and any preview that does serve one, and
+  the shell leaves a draft's body out of the search index.
 </Callout>
 
 ## Every page needs a description

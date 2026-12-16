@@ -8,6 +8,7 @@
 import type { Component } from 'svelte';
 import { PLUGIN_NAME, type MarkdownHeading } from '#lib/markdown/data.ts';
 import type { PageMeta } from '#lib/shell/config.ts';
+import { isPublished } from '#lib/shell/drafts.ts';
 
 interface DocModule {
   default: Component;
@@ -36,6 +37,9 @@ export async function loadDoc(slug: string) {
   const entry = docs.get(slug);
   if (!entry) return undefined;
   const module = await entry.load();
+  /* A draft is served by the dev server and left out of a production build,
+     as Starlight does. */
+  if (!isPublished(module.metadata)) return undefined;
   return {
     component: module.default,
     meta: {
@@ -44,4 +48,12 @@ export async function loadDoc(slug: string) {
       sourcePath: entry.path,
     } satisfies PageMeta,
   };
+}
+
+/** The slugs a build prerenders: every page, less the drafts in production. */
+export async function publishedSlugs() {
+  const slugs: string[] = [];
+  for (const [slug, { load }] of docs)
+    if (isPublished((await load()).metadata)) slugs.push(slug);
+  return slugs;
 }

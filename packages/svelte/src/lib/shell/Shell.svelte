@@ -19,6 +19,7 @@
   import Head from './Head.svelte';
   import Header from './Header.svelte';
   import { resolveHub } from '@ambiqai/helia-ui-core/header-hub';
+  import { isSearchable } from './drafts.ts';
   import { HTML_ATTRIBUTES_MARKER } from './html-attributes.ts';
   import MarkdownContent from './MarkdownContent.svelte';
   import { resolveNav, resolveToc } from './navigation.ts';
@@ -89,7 +90,7 @@
   const lastUpdated = $derived(
     meta.lastUpdated ? new Date(meta.lastUpdated) : undefined,
   );
-  const pagefind = $derived(meta.pagefind !== false);
+  const pagefind = $derived(isSearchable(meta));
 
   const htmlAttributes = $derived(
     [

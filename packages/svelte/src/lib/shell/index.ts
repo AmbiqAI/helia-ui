@@ -50,3 +50,4 @@ export {
   type ThemeChoice,
 } from './theme.svelte.ts';
 export { shellHandle, HTML_ATTRIBUTES_MARKER } from './html-attributes.ts';
+export { isPublished, isSearchable } from './drafts.ts';

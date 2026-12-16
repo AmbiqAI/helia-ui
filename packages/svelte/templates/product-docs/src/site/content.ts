@@ -10,7 +10,7 @@ import {
   PLUGIN_NAME,
   type MarkdownHeading,
 } from '@ambiqai/helia-ui-svelte/markdown/data';
-import type { PageMeta } from '@ambiqai/helia-ui-svelte/shell';
+import { isPublished, type PageMeta } from '@ambiqai/helia-ui-svelte/shell';
 
 interface DocModule {
   default: Component;
@@ -39,6 +39,9 @@ export async function loadDoc(slug: string) {
   const entry = docs.get(slug);
   if (!entry) return undefined;
   const module = await entry.load();
+  /* A draft is served by the dev server and left out of a production build,
+     as Starlight does. */
+  if (!isPublished(module.metadata)) return undefined;
   return {
     component: module.default,
     meta: {
@@ -47,4 +50,12 @@ export async function loadDoc(slug: string) {
       sourcePath: entry.path,
     } satisfies PageMeta,
   };
+}
+
+/** The slugs a build prerenders: every page, less the drafts in production. */
+export async function publishedSlugs() {
+  const slugs: string[] = [];
+  for (const [slug, { load }] of docs)
+    if (isPublished((await load()).metadata)) slugs.push(slug);
+  return slugs;
 }
