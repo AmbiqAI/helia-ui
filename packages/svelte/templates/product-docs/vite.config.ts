@@ -10,6 +10,7 @@ import {
   heliaDiscoverability,
   type DiscoverabilityPluginOptions,
 } from '@ambiqai/helia-ui-svelte/discoverability/vite';
+import { zeroWeightScope } from '@ambiqai/helia-ui-svelte/astro';
 import { heliaMarkdown } from '@ambiqai/helia-ui-svelte/markdown';
 import { heliaCodeAssets } from '@ambiqai/helia-ui-svelte/markdown/vite';
 import type { SidebarItemConfig } from '@ambiqai/helia-ui-svelte/shell';
@@ -25,6 +26,9 @@ export default defineConfig({
     /* The code blocks' stylesheet and copy-button script, which the root
        layout imports as `virtual:helia-code/*`. */
     heliaCodeAssets(),
+    /* The parts' sheets assume Astro's weightless scoping; without this a
+       `<CardGrid stagger>`'s Reveal outranks the grid and renders as a block. */
+    zeroWeightScope(),
     mdsvex(
       heliaMarkdown({
         /*
