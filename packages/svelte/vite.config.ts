@@ -17,7 +17,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import { mdsvex } from 'mdsvex';
 import { heliaMarkdown } from './src/lib/markdown/plugin.ts';
-import { heliaCodeAssets } from './src/lib/markdown/vite.ts';
+import { heliaCodeAssets, heliaDocs } from './src/lib/markdown/vite.ts';
 import { heliaDiscoverability } from './src/lib/discoverability/vite.ts';
 import { heliaSvelteOptions, zeroWeightScope } from './src/lib/astro.ts';
 import type { SidebarItem } from './src/lib/discoverability/discoverability.ts';
@@ -93,6 +93,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     heliaCodeAssets(),
+    heliaDocs(),
     zeroWeightScope(),
     mdsvex(heliaMarkdown()),
     sveltekit({

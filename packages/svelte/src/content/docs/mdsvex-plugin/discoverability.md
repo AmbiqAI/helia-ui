@@ -54,11 +54,13 @@ not-found page carries `noindex` and none of the rest: it has no card, no
 rendition and no structured data.
 
 <Callout tone="note" title="Drafts">
-  A site should leave `draft: true` pages out of its routes in a production
-  build, as the product-docs template does by asking `isPublished` from
-  `@ambiqai/helia-ui-svelte/shell` which pages to prerender. The `noindex`
-  directive covers the dev server and any preview that does serve one, and
-  the shell leaves a draft's body out of the search index.
+  A production build should carry no trace of a `draft: true` page. The
+  product-docs template reads its pages from `heliaDocs()`
+  (`@ambiqai/helia-ui-svelte/markdown/vite`), whose glob leaves drafts out of
+  a build so no chunk holds one, and asks `isPublished` from
+  `@ambiqai/helia-ui-svelte/shell` which pages to prerender. The dev server
+  still serves drafts, with the `noindex` directive, and the shell leaves a
+  draft's body out of the search index.
 </Callout>
 
 ## Every page needs a description

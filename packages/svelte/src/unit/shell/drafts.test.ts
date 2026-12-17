@@ -57,6 +57,11 @@ describe.each(['src', 'templates/product-docs/src'])(
       );
     });
 
+    test('the collection comes from heliaDocs, which bundles no draft', () => {
+      expect(content).toMatch(/from 'virtual:helia-docs'/);
+      expect(content).not.toMatch(/import\.meta\.glob/);
+    });
+
     test('the prerendered entries are the published slugs', () => {
       expect(route).toMatch(/entries[^=]*=\s*async[\s\S]*publishedSlugs\(\)/);
       expect(route).not.toMatch(/docs\.keys\(\)/);

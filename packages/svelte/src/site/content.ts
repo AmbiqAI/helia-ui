@@ -6,6 +6,7 @@
  * is the root, `foo/index` is `foo`).
  */
 import type { Component } from 'svelte';
+import { modules as docModules } from 'virtual:helia-docs';
 import { PLUGIN_NAME, type MarkdownHeading } from '#lib/markdown/data.ts';
 import type { PageMeta } from '#lib/shell/config.ts';
 import { isPublished } from '#lib/shell/drafts.ts';
@@ -18,7 +19,9 @@ interface DocModule {
   plugin_data?: Record<string, { headings?: MarkdownHeading[] }>;
 }
 
-const modules = import.meta.glob<DocModule>('/src/content/docs/**/*.md');
+/* `heliaDocs()` in the Vite config: the glob of every page, less the drafts
+   in a production build, so a draft ships no chunk. */
+const modules = docModules as Record<string, () => Promise<DocModule>>;
 
 const slugOf = (path: string) =>
   path

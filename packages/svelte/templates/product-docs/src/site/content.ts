@@ -6,6 +6,7 @@
  * is `foo`). A page's path is its URL.
  */
 import type { Component } from 'svelte';
+import { modules as docModules } from 'virtual:helia-docs';
 import {
   PLUGIN_NAME,
   type MarkdownHeading,
@@ -20,7 +21,9 @@ interface DocModule {
   plugin_data?: Record<string, { headings?: MarkdownHeading[] }>;
 }
 
-const modules = import.meta.glob<DocModule>('/src/content/docs/**/*.md');
+/* `heliaDocs()` in the Vite config: the glob of every page, less the drafts
+   in a production build, so a draft ships no chunk. */
+const modules = docModules as Record<string, () => Promise<DocModule>>;
 
 const slugOf = (path: string) =>
   path

@@ -184,6 +184,20 @@ export function renderOgImage(options: {
     logo: string;
 }): string;
 /**
+ * The pages under `directory` whose frontmatter sets `draft: true`, as
+ * absolute paths in sorted order.
+ *
+ * A production build leaves a draft out entirely: not only its route and the
+ * artifacts written here, but its compiled module too, which a bundler would
+ * otherwise ship as a chunk anyone can fetch. A site's content loader asks
+ * this which files to leave out of its glob, so it reads frontmatter the same
+ * way this writer does.
+ *
+ * @param {string} directory
+ * @returns {string[]}
+ */
+export function draftSources(directory: string): string[];
+/**
  * The configured sidebar, flattened into the section path of each page.
  *
  * @typedef {object} SidebarTrails

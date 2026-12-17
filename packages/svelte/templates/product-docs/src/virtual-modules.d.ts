@@ -4,3 +4,9 @@
    in vite.config.ts. */
 declare module 'virtual:helia-code/styles.css';
 declare module 'virtual:helia-code/client.js';
+
+/* The docs collection, drafts left out of a production build
+   (heliaDocs in @ambiqai/helia-ui-svelte/markdown/vite). */
+declare module 'virtual:helia-docs' {
+  export const modules: Record<string, () => Promise<unknown>>;
+}
