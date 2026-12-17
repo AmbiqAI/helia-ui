@@ -1,0 +1,24 @@
+# The packages and the Astro gallery install as one tree from one lockfile.
+# templates/ stay out: each is copied into a new repository and has to install
+# from the published tags, not from links into this one.
+packages:
+  - packages/*
+  - packages/astro/docs
+
+# The published manifests pin core to the release tag, which is what a site
+# installing a package from git resolves. Inside the repository every package
+# reads the core beside it instead, so a change to core is tested against the
+# packages in the same commit.
+overrides:
+  '@ambiqai/helia-ui-core': 'workspace:*'
+
+# esbuild's install script only checks its platform binary. Nothing else in
+# the tree needs to run code at install time.
+onlyBuiltDependencies:
+  - esbuild
+
+# Astro bundles the Markdown engine's loader into the prerender chunks, and
+# that loader requires its platform binding by bare name from dist/, where only
+# a hoisted copy can be found. npm hoisted it by default; pnpm needs telling.
+publicHoistPattern:
+  - '@bruits/satteri-*'

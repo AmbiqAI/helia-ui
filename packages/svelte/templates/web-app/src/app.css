@@ -1,0 +1,72 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
+/* Copyright (c) 2026, Ambiq */
+/*
+ * This app's Tailwind v4 entry.
+ *
+ * Order matches what the docs shell loads: tokens, then the semantic layer,
+ * then the Tailwind root. The first two are unlayered and unlayered rules beat
+ * every cascade layer, so they stay the source of truth whatever the Tailwind
+ * root wires up underneath.
+ *
+ * `tailwind.css` pulls in shadcn.css, which is where the ui layer's `bg-card`
+ * and `text-muted-foreground` are aliased onto the tokens and where
+ * `@custom-variant dark` is defined. Importing shadcn.css separately would give
+ * Tailwind two roots and emit the utility layer twice.
+ *
+ * `tailwind.css` and not `starlight-tailwind.css`: this app has no docs shell,
+ * so it needs none of the shell's `--sl-*` variable bridge.
+ */
+
+@import '@ambiqai/helia-ui-svelte/styles/tokens.css';
+@import '@ambiqai/helia-ui-svelte/styles/semantic.css';
+
+/*
+ * A docs site gets its baseline from the shell. An app has none, so it takes
+ * Tailwind's: without Preflight the body keeps its 8px margin and every
+ * heading its browser size, which fights the type scale.
+ *
+ * Before tailwind.css, not after. Both write into `@layer base`, where the
+ * later rule wins: Preflight's `border: 0 solid` resets the border color to
+ * `currentColor`, and shadcn.css (inside tailwind.css) sets it back to the
+ * hairline token. Imported last, Preflight wins and every card and input is
+ * edged in ink.
+ */
+@import 'tailwindcss/preflight.css' layer(base);
+@import '@ambiqai/helia-ui-svelte/styles/tailwind.css';
+
+/* Automatic detection is off in the package's entry, so the emitted stylesheet
+   is a function of this list and nothing else. */
+@source './App.svelte';
+@source './lib';
+
+/*
+ * The ui components render into this app's markup, so they are this app's
+ * templates. An explicit `@source` into node_modules is not subject to the
+ * ignore rules automatic detection applies. One line per component directory
+ * is a size choice: the whole `ui/` layer carries long variant strings in every
+ * file, and scanning it roughly doubles the stylesheet for components this app
+ * never renders. Add a line when a component is first imported; delete it when
+ * the last import goes.
+ */
+@source '../node_modules/@ambiqai/helia-ui-svelte/dist/ui/badge';
+@source '../node_modules/@ambiqai/helia-ui-svelte/dist/ui/button';
+@source '../node_modules/@ambiqai/helia-ui-svelte/dist/ui/card';
+@source '../node_modules/@ambiqai/helia-ui-svelte/dist/ui/select';
+@source '../node_modules/@ambiqai/helia-ui-svelte/dist/ui/slider';
+@source '../node_modules/@ambiqai/helia-ui-svelte/dist/ui/sonner';
+
+:root {
+  /* style-lint: allow color -- the one brand value an app owns; it has no token because it differs per product */
+  --helia-product-accent: #009ca0;
+
+  /* What the docs shell's props.css would supply, at the shell's values: the
+     package sheets read these and an app has no shell to set them. */
+  --sl-font-system:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
+    'Arial', 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+  --sl-font-system-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+  --sl-color-text-invert: var(--helia-sl-text-invert);
+}

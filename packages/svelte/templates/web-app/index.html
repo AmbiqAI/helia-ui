@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HELIA signal monitor</title>
+    <meta
+      name="description"
+      content="Streaming signal demo built on @ambiqai/helia-ui-svelte."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!--
+      Applied before first paint. The app sets the same attribute a moment
+      later, and that moment is a full-page flash of the wrong palette. The
+      duplicated logic is the price; keep it in step with src/lib/theme.svelte.ts.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('helia-theme');
+          var choice =
+            stored === 'light' || stored === 'dark' ? stored : 'system';
+          var resolved =
+            choice === 'system'
+              ? window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+              : choice;
+          document.documentElement.dataset.theme = resolved;
+        } catch (error) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <div id="app" style="display: contents"></div>
+  </body>
+</html>

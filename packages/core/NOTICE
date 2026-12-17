@@ -1,0 +1,16 @@
+@ambiqai/helia-ui-core
+Copyright (c) 2026, Ambiq
+All rights reserved.
+
+Ambiq-authored code in this package is licensed under the BSD 3-Clause
+License. See the LICENSE file for the full license text.
+
+================================================================================
+Third-Party Components
+================================================================================
+
+The package ships source, with no build step and no bundled dependency code.
+Its runtime dependencies are installed separately by the package manager and
+each is distributed under its own license. The Roboto declarations in
+semantic.css are copied from @fontsource-variable/roboto (OFL-1.1 font,
+MIT-licensed package).

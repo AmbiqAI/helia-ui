@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
+/* Copyright (c) 2026, Ambiq */
+/*
+ * The gallery's stylesheet: the Tailwind entry (with the shell's variable
+ * bridge), the package layers and the shell's skin, then the site's own
+ * sheets.
+ */
+
+@import './lib/styles/starlight-tailwind.css';
+@import './lib/styles/shell.css';
+@import './lib/styles/mermaid.css';
+@import './site/styles/site-theme.css';
+@import './site/styles/site.css';
+/* Last, so the worked examples on the Site theme page read as the theme they
+   would be if either were this site's `:root`. */
+@import './site/styles/example-theme.css';
+
+/* Explicit scan list; automatic detection is off in the package entry. */
+@source './routes/**/*.svelte';
+@source './content/**/*.md';
+@source './site/**/*.svelte';
+@source './lib/**/*.{svelte,ts}';

@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
+/* Copyright (c) 2026, Ambiq */
+/*
+ * Everything the documentation shell needs after a site's Tailwind entry, in
+ * the order a helia-ui Starlight site received it: the token layers and the
+ * Starlight skin (unlayered, so they beat every cascade layer), then
+ * Starlight's own base styles, each in its `starlight.*` layer.
+ */
+@import './tokens.css';
+@import './semantic.css';
+@import './recipes.css';
+@import './starlight.css';
+
+@import './starlight/layers.css';
+@import './starlight/props.css';
+@import './starlight/reset.css';
+@import './starlight/asides.css';
+@import './starlight/util.css';
+@import './starlight/markdown.css';
+@import './starlight/anchor-links.css';

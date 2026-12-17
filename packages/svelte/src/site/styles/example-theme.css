@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
+/* Copyright (c) 2026, Ambiq */
+/*
+ * The two worked themes on the Site theme page.
+ *
+ * Each block is a `site-theme.css` with its selector changed from `:root` to a
+ * class, which is the only edit between these and the file a site would ship:
+ * the page shows both at once, and `:root` can only be one of them. The hub
+ * block restates the hub's values rather than leaning on this site's own
+ * defaults, so the comparison reads as two themes rather than one theme and
+ * an absence.
+ *
+ * The panels carry `data-helia-theme` in the markup, which is what makes these
+ * dials re-derive inside them; nothing here has to restate a composition.
+ *
+ * The warm theme lives here rather than in the package. The package ships the
+ * contract and the defaults; a second set of values is a thing a site has.
+ */
+
+.site-theme-example--hub {
+  --helia-product-accent: var(--helia-accent-slate);
+  --helia-accent-secondary: var(--helia-accent-slate);
+
+  --helia-radius-scale: 1;
+  --helia-motion-scale: 1;
+
+  --helia-font-sans: var(--__sl-font, var(--helia-sl-font-system));
+  --helia-font-mono: var(--__sl-font-mono, var(--helia-sl-font-system-mono));
+
+  --helia-surface-tint: transparent;
+  --helia-surface-tint-amount: 0%;
+
+  --helia-hero-treatment: plain;
+}
+
+.site-theme-example--warm {
+  --helia-product-accent: var(--helia-accent-orange);
+  --helia-accent-secondary: var(--helia-accent-pink);
+
+  --helia-radius-scale: 1.6;
+  --helia-motion-scale: 1;
+
+  --helia-font-sans: var(--__sl-font, var(--helia-sl-font-system));
+  --helia-font-mono: var(--__sl-font-mono, var(--helia-sl-font-system-mono));
+
+  --helia-surface-tint: var(--helia-accent-orange);
+  --helia-surface-tint-amount: 7%;
+
+  --helia-hero-treatment: gradient;
+}

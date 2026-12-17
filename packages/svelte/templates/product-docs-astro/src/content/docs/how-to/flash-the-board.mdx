@@ -1,0 +1,40 @@
+---
+title: Flash the board
+description: Build the image for one target and write it to the board.
+---
+
+import Badge from '@ambiqai/helia-ui/astro/Badge';
+import BuildTargets from '../../../islands/BuildTargets.svelte';
+import ResetDialog from '../../../islands/ResetDialog.svelte';
+
+<Badge tone="info" dot>
+  How-to
+</Badge>
+
+The badge above is an Astro part and ships no JavaScript. The tabs and the
+dialog below are Svelte components from `@ambiqai/helia-ui-svelte`, each an
+island: rendered on the server with the page, then hydrated when its
+`client:` directive says. A page with no island ships no JavaScript at all.
+
+## Build for your target
+
+<BuildTargets
+  client:load
+  targets={[
+    {
+      label: 'Apollo510 EVB',
+      command: 'product-name build --target apollo510_evb',
+    },
+    {
+      label: 'Apollo4 Plus EVB',
+      command: 'product-name build --target apollo4p_evb',
+    },
+  ]}
+/>
+
+## Start from a clean board
+
+`client:idle` waits until the browser has nothing better to do: right for a
+control a reader reaches after reading.
+
+<ResetDialog client:idle />

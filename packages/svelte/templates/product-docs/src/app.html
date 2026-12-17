@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The cascade layer order, ahead of every stylesheet. A layer ranks by
+         where it is first named, and the build splits a component's sheet into
+         its own chunk once two pages share it; a shared chunk that opens
+         `@layer starlight.components` before the layout sheet would otherwise
+         reorder the whole cascade. Matches tailwind.css and layers.css. -->
+    <style>
+      @layer properties, base, starlight, theme, components, utilities;
+      @layer starlight.base, starlight.reset, starlight.core, starlight.content, starlight.components, starlight.utils;
+    </style>
+    %sveltekit.head%
+  </head>
+  <!-- Every link is a full page load, as on the Starlight site: the parts that
+       render at build (code, charts, diagrams) are static markup. -->
+  <body data-sveltekit-reload>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

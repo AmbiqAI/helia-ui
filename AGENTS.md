@@ -1,98 +1,85 @@
-# Agent guidance for helia-ui
+# Agent guidance for the helia-ui monorepo
 
-`@ambiqai/helia-ui` is the shared HELIA design system: tokens, CSS layers, Astro
-parts, a Starlight plugin, React islands, and the reference extractors the
-product sites generate their API docs with.
+This repository is the HELIA design system, one pnpm workspace with a package
+per renderer and a shared core:
 
-**This repository is authoritative.** The package used to live at
-`packages/helia-ui` in `helia-developer-hub` and be mirrored out with
-`git subtree split`. That is retired. Changes land here, CI runs here, tags are
-cut here, and the Dev Hub is now an ordinary consumer alongside heliaCORE and
-every other product site. If you arrived from a consuming site because a part
-was wrong or missing, the fix belongs here and reaches your site through a new
-tag, not through a patched copy in your tree.
+| Path              | Package                    | What it is                                                                            |
+| ----------------- | -------------------------- | ------------------------------------------------------------------------------------- |
+| `packages/core`   | `@ambiqai/helia-ui-core`   | Tokens, CSS layers, models, shell and discoverability logic, the reference extractors |
+| `packages/astro`  | `@ambiqai/helia-ui`        | Astro parts, the Starlight plugin, React islands, the MDX reference bins              |
+| `packages/svelte` | `@ambiqai/helia-ui-svelte` | Svelte parts and components, the SvelteKit shell, the mdsvex theme and reference bins |
+| `packages/parity` | `@ambiqai/helia-ui-parity` | Private: checks that the Svelte gallery matches the Astro one                         |
 
-## Layout
+Each package has its own `AGENTS.md` for what is particular to it. Read the
+one for the package you are changing as well as this file.
 
-| Path                   | What it is                                             |
-| ---------------------- | ------------------------------------------------------ |
-| `astro/`, `starlight/` | Astro parts and the Starlight theme plugin             |
-| `react/`               | shadcn-derived components, the `/react` export         |
-| `*.css`                | Tokens and layers, in order: tokens, semantic, recipes |
-| `scripts/`             | The reference extractors, the checks, the unit tests   |
-| `docs/`                | The gallery site, a standalone project (see below)     |
-| `templates/`           | Starting points a new product site is copied from      |
+**This repository is authoritative.** Product sites consume a tag of it. If you
+arrived from a site because a part was wrong or missing, the fix belongs here
+and reaches the site through a new tag, not a patched copy in its tree.
 
-The package ships source with no build step, so the published tree is the
-repository tree. `files` in `package.json` decides what a consumer receives; a
-helper left out of it is present for you and missing for them, which CI's
-installable-package job exists to catch.
+## Where a change goes
+
+- Anything both renderers need and that has no framework in it, such as a
+  token, a sheet, a model, header or section logic, or the discoverability
+  writer, goes in `packages/core`. The Astro and Svelte packages re-export it
+  under their existing import paths; never copy it into either.
+- A part or component is written once per renderer. A change to one has a
+  matching change to the other in the same pull request, or an entry in
+  `packages/parity`'s allowlist that says why they differ.
+- Core imports no framework, no Astro and no Svelte: both packages load it, and
+  the Svelte package's Vite plugins load it in plain Node.
 
 ## Environment
 
-Node 24 and the npm 11 it ships, everywhere. `.nvmrc` carries the major,
-`packageManager` records the exact npm, and `engine-strict=true` in `.npmrc`
-makes `engines` a refusal rather than a warning, both here and in a consumer's
-tree that installs this package.
+Node 24 and the pnpm the root `packageManager` records. `engine-strict=true`
+in `.npmrc` makes `engines` a refusal rather than a warning. One install at the
+root covers every package, the Astro gallery and the Svelte gallery:
 
-`docs/` has its own `package.json` and its own lockfile and is deliberately not
-a workspace of the package. A `workspaces` field here would follow the package
-into a consumer's dependency tree. So the two install separately, each lockfile
-has to stand on its own, and every command below says which tree it runs in.
+```sh
+pnpm install --frozen-lockfile
+```
 
-Never hand-edit a lockfile. Regenerate with
-`npm install --package-lock-only --ignore-scripts` in the tree that changed,
-then prove it with `npm ci --ignore-scripts` before you open the pull request.
+Never hand-edit `pnpm-lock.yaml`. Regenerate it with `pnpm install` and prove
+it with `pnpm install --frozen-lockfile` before you open the pull request.
+
+Inside the workspace the `overrides` in `pnpm-workspace.yaml` link every
+package to the core beside it, so the packages are always tested against the
+core in the same commit. The git pin in each manifest is what a site installs.
 
 ## Running things
 
+From the root:
+
 ```sh
-npm ci                       # package
-npm ci --prefix docs         # gallery, separate lockfile
-npm run validate             # formatting, SPDX, spelling, styles, boundaries, islands
-npm test                     # the shared unit suite
-npm run docs:build           # gallery build, includes the discoverability assertions
-npm run docs:test            # gallery routes, interactions, accessibility
-npm run docs:dev             # gallery dev server
+pnpm run validate     # formatting, SPDX, spelling, then each package's checks
+pnpm test             # root and package unit suites
+pnpm run typecheck
+pnpm run check        # astro check, svelte-check
+pnpm run build        # both galleries and the Svelte package
+pnpm run check:dev    # start each gallery's dev server; fails on what only dev reports
+pnpm run test:e2e     # the gallery specs against both galleries, ports 4327 and 4328
+pnpm run test:parity  # Svelte against Astro; advisory in CI
 ```
 
-`npm run validate`, `npm test`, `npm run docs:build` and `npm run docs:test` all
-run in CI on every pull request, together with a job that packs the tarball,
-installs it outside the repository and proves the `files` set and the `bin`
-entries. Run them before you ask for review rather than after CI says so.
+One package: `pnpm --filter <name> run <script>`.
 
 Playwright's browsers are already cached on this machine. Never run
-`npx playwright install` locally and never run a headed browser; the smoke suite
-is headless.
+`npx playwright install` locally and never run a headed browser; every suite is
+headless.
 
 ## Releasing
 
-Two dispatched stages, both described in `RELEASE.md`, which is the process of
-record: a reviewed version bump that opens a pull request and never tags, then a
-publication stage that refuses anything but main, a version the manifest does
-not carry, a commit CI has not passed, or a tag that already exists.
+`RELEASE.md` is the process of record. Every package releases at one version
+under one tag `v<version>`, and the tag points at a release-only commit that
+adds the Svelte package's built `dist/`, which main does not carry. Sites install from the
+tag with pnpm, naming the package directory:
 
-Consumers pin an immutable tag, never a branch:
-
-```json
-{
-  "dependencies": { "@ambiqai/helia-ui": "github:AmbiqAI/helia-ui#v<version>" }
-}
+```sh
+pnpm add "github:AmbiqAI/helia-ui#v<version>&path:/packages/astro"
+pnpm add "github:AmbiqAI/helia-ui#v<version>&path:/packages/svelte"
 ```
 
 A tag is never moved or deleted. A bad release is superseded by the next one.
-
-## Making a change
-
-- Compose from the parts that exist before adding one. A part earns its place by
-  being needed by more than one site; site-specific composition belongs in the
-  site, built on the tokens.
-- A new part comes with a gallery page showing every variant, labeled with the
-  prop or class that produces it, and a test in `docs/tests/` if it has
-  behavior.
-- Extractor changes come with a case in the matching `scripts/*.test.mjs`.
-- Never a colored brim or side rule on a card or panel. It has been rejected
-  twice.
 
 ## House rules
 
@@ -104,8 +91,12 @@ These hold in every AITG repository.
   work is `TODO(#123): <one line>`, never a bare TODO.
 - No attribution, co-author, "Generated with", or sign-off lines anywhere in
   commits, pull requests, issues or release notes.
+- Conventional commit subjects. The hooks in `.githooks` check them; enable
+  them with `git config --local core.hooksPath .githooks`.
 - Stage files explicitly by path. Never `git commit -a`: it has swept a
   rewritten lockfile into a commit before.
 - Do not invent product status, performance numbers or support claims. Those
   come from the approved portfolio export, and drafting one is a request for
   approval rather than a statement.
+- Never a colored brim or side rule on a card or panel. It has been rejected
+  twice.

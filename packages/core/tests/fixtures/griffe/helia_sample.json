@@ -1,0 +1,293 @@
+{
+  "helia_sample": {
+    "lineno": 70,
+    "kind": "module",
+    "name": "helia_sample",
+    "path": "helia_sample",
+    "filepath": "/build/src/helia_sample.py",
+    "members": {
+      "load": {
+        "lineno": 10,
+        "kind": "function",
+        "name": "load",
+        "path": "helia_sample.load",
+        "filepath": "/build/src/helia_sample.py",
+        "members": {},
+        "labels": [],
+        "parameters": [
+          {
+            "name": "path",
+            "kind": "positional or keyword",
+            "annotation": {
+              "cls": "ExprName",
+              "name": "str"
+            },
+            "default": null
+          },
+          {
+            "name": "retries",
+            "kind": "positional or keyword",
+            "annotation": {
+              "cls": "ExprName",
+              "name": "int"
+            },
+            "default": "3"
+          }
+        ],
+        "returns": {
+          "cls": "ExprName",
+          "name": "Model"
+        },
+        "docstring": {
+          "parsed": [
+            {
+              "kind": "text",
+              "value": "Load a model from disk.\n\nThe file is read once and validated against the [Model][helia_sample.Model] schema before anything is returned. A path may start with a <root> placeholder, resolved against {cwd}."
+            },
+            {
+              "kind": "parameters",
+              "value": [
+                {
+                  "name": "path",
+                  "annotation": {
+                    "cls": "ExprName",
+                    "name": "str"
+                  },
+                  "description": "Where the model file is.",
+                  "value": null
+                },
+                {
+                  "name": "retries",
+                  "annotation": {
+                    "cls": "ExprName",
+                    "name": "int"
+                  },
+                  "description": "How many times to retry a busy file.",
+                  "value": "3"
+                }
+              ]
+            },
+            {
+              "kind": "returns",
+              "value": [
+                {
+                  "name": "",
+                  "annotation": {
+                    "cls": "ExprName",
+                    "name": "Model"
+                  },
+                  "description": "The loaded model."
+                }
+              ]
+            },
+            {
+              "kind": "raises",
+              "value": [
+                {
+                  "annotation": {
+                    "cls": "ExprName",
+                    "name": "FileNotFoundError"
+                  },
+                  "description": "No file at `path`."
+                }
+              ]
+            },
+            {
+              "kind": "examples",
+              "value": [
+                [
+                  "text",
+                  "Load the bundled model:"
+                ],
+                [
+                  "examples",
+                  "model = load(\"kws.tflite\")\n"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "Model": {
+        "lineno": 40,
+        "kind": "class",
+        "name": "Model",
+        "path": "helia_sample.Model",
+        "filepath": "/build/src/helia_sample.py",
+        "members": {
+          "__init__": {
+            "lineno": 20,
+            "kind": "function",
+            "name": "__init__",
+            "path": "helia_sample.Model.__init__",
+            "filepath": "/build/src/helia_sample.py",
+            "members": {},
+            "labels": [],
+            "parameters": [
+              {
+                "name": "self",
+                "kind": "positional or keyword",
+                "annotation": null,
+                "default": null
+              },
+              {
+                "name": "name",
+                "kind": "positional or keyword",
+                "annotation": {
+                  "cls": "ExprName",
+                  "name": "str"
+                },
+                "default": null
+              }
+            ],
+            "returns": null,
+            "docstring": {
+              "parsed": [
+                {
+                  "kind": "parameters",
+                  "value": [
+                    {
+                      "name": "name",
+                      "annotation": {
+                        "cls": "ExprName",
+                        "name": "str"
+                      },
+                      "description": "A label for logs.",
+                      "value": null
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "compile": {
+            "lineno": 30,
+            "kind": "function",
+            "name": "compile",
+            "path": "helia_sample.Model.compile",
+            "filepath": "/build/src/helia_sample.py",
+            "members": {},
+            "labels": [],
+            "parameters": [
+              {
+                "name": "self",
+                "kind": "positional or keyword",
+                "annotation": null,
+                "default": null
+              }
+            ],
+            "returns": {
+              "cls": "ExprName",
+              "name": "bool"
+            },
+            "docstring": {
+              "parsed": [
+                {
+                  "kind": "text",
+                  "value": "Compile the model for the target."
+                },
+                {
+                  "kind": "returns",
+                  "value": [
+                    {
+                      "name": "",
+                      "annotation": {
+                        "cls": "ExprName",
+                        "name": "bool"
+                      },
+                      "description": "Whether it compiled."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "labels": [],
+        "bases": [],
+        "decorators": [],
+        "docstring": {
+          "parsed": [
+            {
+              "kind": "text",
+              "value": "A loaded model, ready to compile."
+            },
+            {
+              "kind": "admonition",
+              "title": "Lifecycle",
+              "value": {
+                "annotation": "note",
+                "description": "A model is loaded, compiled and run, in that order."
+              }
+            }
+          ]
+        }
+      },
+      "io": {
+        "lineno": 60,
+        "kind": "module",
+        "name": "io",
+        "path": "helia_sample.io",
+        "filepath": "/build/src/helia_sample/io.py",
+        "members": {
+          "save": {
+            "lineno": 50,
+            "kind": "function",
+            "name": "save",
+            "path": "helia_sample.io.save",
+            "filepath": "/build/src/helia_sample/io.py",
+            "members": {},
+            "labels": [],
+            "parameters": [
+              {
+                "name": "model",
+                "kind": "positional or keyword",
+                "annotation": {
+                  "cls": "ExprName",
+                  "name": "Model"
+                },
+                "default": null
+              },
+              {
+                "name": "path",
+                "kind": "positional or keyword",
+                "annotation": {
+                  "cls": "ExprName",
+                  "name": "str"
+                },
+                "default": null
+              }
+            ],
+            "returns": null,
+            "docstring": {
+              "parsed": [
+                {
+                  "kind": "text",
+                  "value": "Write a model back to disk. See [load][helia_sample.load]."
+                }
+              ]
+            }
+          }
+        },
+        "labels": [],
+        "docstring": {
+          "parsed": [
+            {
+              "kind": "text",
+              "value": "Reading and writing model files."
+            }
+          ]
+        }
+      }
+    },
+    "labels": [],
+    "docstring": {
+      "parsed": [
+        {
+          "kind": "text",
+          "value": "A sample package for the reference generators."
+        }
+      ]
+    }
+  }
+}

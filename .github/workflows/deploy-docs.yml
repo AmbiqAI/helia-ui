@@ -1,5 +1,7 @@
-# The gallery builds against the base path /helia-ui, so it deploys to
-# https://ambiqai.github.io/helia-ui/. The repository guard keeps the workflow a
+# The Astro gallery builds against the base path /helia-ui and the Svelte
+# gallery against /helia-ui/svelte, so they deploy to
+# https://ambiqai.github.io/helia-ui/ and https://ambiqai.github.io/helia-ui/svelte/
+# from one artifact CI's pages job assembles. The repository guard keeps the workflow a
 # no-op wherever this tree is not that repository, which is how it can travel
 # with a fork or a mirror rather than have to be written after one.
 #

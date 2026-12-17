@@ -1,0 +1,48 @@
+{
+  "name": "@ambiqai/product-docs-template",
+  "description": "Starting point for a HELIA product documentation site",
+  "license": "BSD-3-Clause",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24"
+  },
+  "imports": {
+    "#site/*": "./src/site/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "start": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "playwright test",
+    "//prebuild": "An API reference is generated, not written. Uncomment the line for the language the source is in, rename it to prebuild, and commit what it writes so the site builds without the toolchain.",
+    "//prebuild:python": "helia-ui-svelte-pyref --input ../griffe.json --out src/content/docs/reference/api --public static --base /PRODUCT-REPO-NAME/ --sidebar src/site/api-sidebar.json",
+    "//prebuild:c": "helia-ui-svelte-doxyref --xml ../build/xml --out src/content/docs/reference/api --public static --base /PRODUCT-REPO-NAME/ --sidebar src/site/api-sidebar.json",
+    "//prebuild:typescript": "helia-ui-svelte-tsref --json ../build/api.json --out src/content/docs/reference/api --public static --base /PRODUCT-REPO-NAME/ --sidebar src/site/api-sidebar.json"
+  },
+  "dependencies": {
+    "@ambiqai/helia-ui-svelte": "github:AmbiqAI/helia-ui#v0.2.0&path:/packages/svelte",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.4.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "katex": "^0.16.47",
+    "mdsvex": "^1.2.0",
+    "pagefind": "^1.5.2",
+    "playwright": "^1.65.2",
+    "svelte": "^5.59.2",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3"
+  }
+}
